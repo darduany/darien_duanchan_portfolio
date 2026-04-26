@@ -1,0 +1,2350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Darien Duanchan</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@100;300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html {
+            scrollbar-width: thin;
+            scrollbar-color: rgba(200,217,230,.6) rgba(15,14,26,.3);
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: #2F4156;
+            font-family: 'JetBrains Mono', monospace;
+            line-height: 2;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        /* ── Animated gradient bg ── */
+        .grad-bg {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background: #2F4156;
+            overflow: hidden;
+        }
+
+        .grad-inner {
+            width: 100%; height: 100%;
+            filter: blur(40px);
+        }
+
+        .g1,.g2,.g3,.g4,.g5,.i-blob { display: none; }
+
+        /* ── Page shell ── */
+        .page-shell { position: relative; z-index: 1; }
+
+        /* ── NAV ── */
+        nav {
+            position: fixed; top:0; left:0; right:0;
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2.5rem;
+            height: 60px;
+            background: rgba(47,65,86,.95);
+            backdrop-filter: blur(18px);
+            border-bottom: 1px solid rgba(86,124,141,.2);
+        }
+
+        .nav-logo {
+            display: flex; align-items: center; gap: .45rem;
+            font-size: .98rem; font-weight: 700; color: #fff;
+            cursor: pointer; text-decoration: none;
+            letter-spacing: -.01em;
+        }
+
+        .nav-dot {
+            width: 7px; height: 7px;
+            background: #C8D9E6; border-radius: 50%;
+            box-shadow: 0 0 8px #C8D9E6;
+            animation: pulse 2.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+        .nav-links {
+            display: flex; align-items: center; gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            font-size: .78rem; color: rgba(200,217,230,.83);
+            text-decoration: none; letter-spacing: .04em;
+            cursor: pointer; transition: color .2s;
+        }
+
+        .nav-links a:hover { color: #fff; }
+        .nav-links a.active { color: #C8D9E6; }
+
+        .nav-cta {
+            display: inline-flex; align-items: center;
+            gap: .4rem; font-family: 'JetBrains Mono', monospace;
+            font-size: .74rem; font-weight: 500;
+            color: #C8D9E6; background: rgba(86,124,141,.22);
+            border: 1px solid rgba(86,124,141,.58);
+            padding: .4rem 1.1rem; border-radius: 2rem;
+            cursor: pointer; transition: all .2s;
+            text-decoration: none;
+        }
+
+        .nav-cta:hover { background: rgba(86,124,141,.38); }
+
+        /* ── Hamburger button (always visible) ── */
+        .nav-hamburger {
+            display: flex; align-items: center; justify-content: center;
+            background: none; border: none; cursor: pointer; padding: 6px;
+            color: rgba(200,217,230,.82); transition: color .2s; flex-shrink: 0;
+        }
+        .nav-hamburger:hover { color: #fff; }
+
+        /* ── Side-drawer menu ── */
+        .menu-backdrop {
+            display: none; position: fixed; inset: 0; z-index: 498;
+            background: rgba(0,0,0,.45);
+        }
+        .menu-backdrop.open { display: block; }
+
+        .menu-overlay {
+            position: fixed; top: 0; right: 0; bottom: 0;
+            width: 42vw; max-width: 520px; min-width: 300px;
+            z-index: 500;
+            display: flex; flex-direction: column;
+            background: rgba(18, 26, 40, 0.99);
+            backdrop-filter: blur(24px);
+            border-left: 1px solid rgba(86,124,141,.18);
+            overflow-y: auto; overflow-x: hidden;
+            transform: translateX(100%);
+            transition: transform 0.32s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .menu-overlay.open { transform: translateX(0); }
+
+        @media (max-width: 640px) {
+            .menu-overlay { width: 88vw; }
+        }
+
+        .overlay-close {
+            position: absolute; top: 1.25rem; right: 1.5rem;
+            background: none; border: none; color: #C8D9E6;
+            font-size: 1.2rem; cursor: pointer; padding: .4rem;
+            transition: opacity .2s; line-height: 1;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .overlay-close:hover { opacity: .55; }
+
+        .overlay-content {
+            position: relative;
+            display: flex; flex-direction: column; align-items: center;
+            width: 100%; flex: 1;
+            padding: 0 2.5rem;
+            gap: 0;
+        }
+
+        /* Name — pushed down from top with margin */
+        .overlay-header {
+            display: flex; align-items: center; gap: .45rem;
+            margin-top: 14vh;
+        }
+        .overlay-bigname {
+            font-size: clamp(2.8rem, 5vw, 5.5rem);
+            font-weight: 700; color: #fff; letter-spacing: -.03em; line-height: 1;
+        }
+        .overlay-bigdot {
+            width: 10px; height: 10px;
+            background: #C8D9E6; border-radius: 50%;
+            box-shadow: 0 0 10px #C8D9E6, 0 0 22px rgba(200,217,230,.5);
+            animation: pulse 2.5s ease-in-out infinite;
+            flex-shrink: 0; margin-top: .3rem;
+        }
+
+        /* Language dropdown — larger and prominent */
+        .lang-dd-wrap { position: relative; margin-top: 5vh; }
+        .lang-dd-btn {
+            display: inline-flex; align-items: center; gap: .7rem;
+            background: rgba(86,124,141,.2); border: 1.5px solid rgba(86,124,141,.5);
+            color: #fff; font-family: 'JetBrains Mono', monospace;
+            font-size: clamp(1rem, 1.4vw, 1.5rem); font-weight: 500;
+            padding: clamp(.75rem, 1.1vw, 1.1rem) clamp(1.5rem, 2.2vw, 2.4rem); border-radius: 2rem;
+            cursor: pointer; transition: background .2s, border-color .2s;
+        }
+        .lang-dd-btn:hover { background: rgba(86,124,141,.32); border-color: rgba(86,124,141,.72); }
+        .lang-dd-chevron {
+            font-size: .65rem; color: rgba(200,217,230,.5);
+            transition: transform .2s;
+        }
+        .lang-dd-wrap.open .lang-dd-chevron { transform: rotate(180deg); }
+
+        .lang-dd-menu {
+            position: absolute; top: calc(100% + .5rem); left: 50%;
+            transform: translateX(-50%);
+            background: rgba(20,32,50,0.98); border: 1px solid rgba(86,124,141,.3);
+            border-radius: 12px; padding: .75rem;
+            min-width: 200px;
+            display: none; flex-direction: column; gap: .15rem;
+            box-shadow: 0 8px 32px rgba(0,0,0,.5); z-index: 10;
+        }
+        .lang-dd-wrap.open .lang-dd-menu { display: flex; }
+
+        .lang-dd-lbl {
+            font-size: .65rem; color: rgba(200,217,230,.4); letter-spacing: .1em;
+            text-transform: uppercase; padding: .2rem .5rem .5rem;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .lang-dd-opt {
+            display: flex; align-items: center; gap: .75rem;
+            padding: .55rem .75rem; border-radius: 8px;
+            cursor: pointer; transition: background .15s;
+            font-size: .88rem; color: rgba(200,217,230,.65);
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .lang-dd-opt:hover { background: rgba(86,124,141,.22); color: #fff; }
+        .lang-dd-opt.active { color: #C8D9E6; }
+        .lang-dd-check { margin-left: auto; font-size: .8rem; opacity: 0; }
+        .lang-dd-opt.active .lang-dd-check { opacity: 1; }
+
+        /* Nav links — pushed to bottom */
+        .overlay-nav-section {
+            display: flex; flex-direction: column; align-items: center;
+            width: 100%; max-width: 440px;
+            margin-top: auto; padding-bottom: 8vh;
+            gap: 0;
+        }
+        .overlay-pro-wrap { width: 100%; }
+
+        .overlay-main-link {
+            display: flex; align-items: center; justify-content: center; gap: .75rem;
+            font-size: clamp(2rem, 3.5vw, 4rem); font-weight: 700;
+            color: #C8D9E6; letter-spacing: -.03em;
+            padding: .6rem 0; width: 100%; text-align: center;
+            background: none; border: none; cursor: pointer;
+            font-family: 'JetBrains Mono', monospace; transition: color .2s;
+            text-decoration: underline; text-decoration-color: rgba(200,217,230,.45);
+            text-underline-offset: 5px;
+        }
+        .overlay-main-link:hover { color: #fff; text-decoration-color: rgba(200,217,230,.7); }
+        .overlay-pro-wrap.open .overlay-main-link { color: #fff; text-decoration-color: #C8D9E6; }
+
+        .overlay-chevron {
+            font-size: 1rem; color: rgba(200,217,230,.45);
+            transition: transform .25s ease, color .2s;
+        }
+        .overlay-pro-wrap.open .overlay-chevron { transform: rotate(45deg); color: #C8D9E6; }
+
+        .overlay-submenu {
+            display: none; flex-direction: column; align-items: center;
+            gap: .1rem; padding: .4rem 0 .75rem; width: 100%;
+        }
+        .overlay-pro-wrap.open .overlay-submenu { display: flex; }
+
+        .overlay-submenu a {
+            font-size: clamp(0.9rem, 1.2vw, 1.3rem); color: rgba(200,217,230,.42); text-decoration: none;
+            padding: .4rem 0; cursor: pointer; transition: color .2s;
+            font-family: 'JetBrains Mono', monospace; letter-spacing: .01em;
+            border: none; background: none; text-align: center; display: block; width: 100%;
+        }
+        .overlay-submenu a:hover { color: #C8D9E6; }
+
+        .overlay-contact-link {
+            display: flex; align-items: center; justify-content: center;
+            font-size: clamp(2rem, 3.5vw, 4rem); font-weight: 700;
+            color: rgba(200,217,230,.42); letter-spacing: -.03em;
+            padding: .6rem 0; margin-top: 1.5rem;
+            text-decoration: none; cursor: pointer;
+            background: none; border: none; text-align: center; width: 100%;
+            font-family: 'JetBrains Mono', monospace; transition: color .2s;
+        }
+        .overlay-contact-link:hover { color: rgba(200,217,230,.8); }
+
+        /* ── VIEW ROUTING ── */
+        .view { display: none; }
+        .view.active { display: block; }
+
+        /* ── Shared section wrapper ── */
+        .wrap {
+            max-width: min(90vw, 1200px); margin: 0 auto;
+            padding: clamp(3.5rem, 6vw, 6rem) clamp(1.5rem, 3vw, 2.5rem);
+            scroll-margin-top: 68px;
+        }
+        #sec-overview {
+            min-height: calc(100vh - 60px);
+            display: flex; flex-direction: column; justify-content: center;
+        }
+        #sec-snapshot {
+            min-height: calc(100vh - 60px);
+            display: flex; flex-direction: column; justify-content: center;
+        }
+
+        .divider {
+            max-width: min(90vw, 1200px); margin: 0 auto;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(86,124,141,.35), transparent);
+        }
+
+        /* ── PROFESSIONAL ── */
+
+        /* Hero — two-column layout matching original */
+        .hero {
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 1fr auto;
+            align-items: center;
+            gap: clamp(2.5rem, 5vw, 6rem);
+            padding: clamp(5rem, 8vw, 8rem) clamp(2rem, 5vw, 6rem) clamp(3.5rem, 5vw, 5rem);
+            max-width: min(92vw, 1400px);
+            margin: 0 auto;
+        }
+
+        .hero-text { display: flex; flex-direction: column; align-items: flex-start; }
+
+        .hero-right { display: flex; align-items: center; justify-content: center; }
+
+        .photo-wrap { position: relative; width: clamp(220px, 28vw, 430px); height: clamp(220px, 28vw, 430px); flex-shrink: 0; }
+
+        .photo-ring {
+            position: absolute; inset: -14px;
+            border-radius: 50%;
+            border: 2px dashed rgba(200,217,230,.6);
+            animation: spinRing 22s linear infinite;
+        }
+
+        .photo-ring::after {
+            content: '';
+            position: absolute; top: -5px; left: 50%;
+            transform: translateX(-50%);
+            width: 10px; height: 10px;
+            background: #C8D9E6; border-radius: 50%;
+            box-shadow: 0 0 12px #C8D9E6, 0 0 24px rgba(86,124,141,.62);
+        }
+
+        @keyframes spinRing { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+
+        .photo-glow {
+            position: absolute; inset: 0; border-radius: 50%;
+            box-shadow: 0 0 40px rgba(86,124,141,.48), inset 0 0 20px rgba(86,124,141,.22);
+        }
+
+        .photo {
+            width: 100%; height: 100%;
+            border-radius: 50%; object-fit: cover; object-position: top center;
+        }
+
+        .hero-role { font-size: clamp(0.78rem, 1vw, 1rem); color: rgba(200,217,230,.72); letter-spacing: .1em; text-transform: uppercase; margin-bottom: .75rem; }
+
+        .hero-h1 {
+            font-size: clamp(3.5rem, 7vw, 7rem);
+            font-weight: 700; line-height: 1.05; letter-spacing: -.03em;
+            margin-bottom: 1.25rem;
+        }
+
+        .hero-h1 .name { display: block; color: #C8D9E6; }
+
+        .hero-desc {
+            font-size: clamp(0.88rem, 1.1vw, 1.15rem); color: rgba(200,217,230,.78);
+            line-height: 1.8; max-width: 620px;
+            margin-bottom: 2rem;
+        }
+
+        /* CV button + socials row */
+        .hero-actions { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; margin-bottom: 2.5rem; }
+
+        .cv-btn {
+            display: inline-flex; align-items: center; gap: .5rem;
+            background: transparent; border: 1.5px solid rgba(86,124,141,.8);
+            color: #C8D9E6; font-family: 'JetBrains Mono',monospace;
+            font-size: .78rem; font-weight: 600; letter-spacing: .06em;
+            text-transform: uppercase; padding: .65rem 1.5rem;
+            border-radius: 8px; text-decoration: none;
+            transition: all .25s; cursor: pointer;
+        }
+
+        .cv-btn:hover { background: rgba(86,124,141,.32); box-shadow: 0 0 18px rgba(86,124,141,.42); }
+
+        .cv-btn svg { transition: transform .2s; }
+        .cv-btn:hover svg { transform: translateX(3px); }
+
+        .dl-btn {
+            display: inline-flex; align-items: center; gap: .5rem;
+            background: rgba(86,124,141,.22); border: 1px solid rgba(86,124,141,.52);
+            color: #fff; font-family: 'JetBrains Mono',monospace;
+            font-size: .76rem; font-weight: 500; letter-spacing: .04em;
+            padding: .62rem 1.25rem; border-radius: 8px; text-decoration: none;
+            transition: all .25s;
+        }
+
+        .dl-btn:hover { background: rgba(86,124,141,.42); border-color: rgba(200,217,230,.6); color: #fff; }
+
+        .hero-socials { display: flex; align-items: center; gap: .6rem; }
+
+        .hero-soc {
+            width: 36px; height: 36px; border-radius: 50%;
+            border: 1px solid rgba(86,124,141,.52);
+            display: flex; align-items: center; justify-content: center;
+            color: rgba(200,217,230,.92); text-decoration: none;
+            transition: all .2s; font-size: .78rem;
+        }
+
+        .hero-soc:hover { background: rgba(86,124,141,.32); border-color: rgba(86,124,141,.72); color: #C8D9E6; }
+
+        /* Mobile hero */
+        @media (max-width: 860px) {
+            .hero {
+                grid-template-columns: 1fr;
+                text-align: center;
+                align-items: center;
+                justify-items: center;
+                padding: 6rem 1.5rem 4rem;
+                gap: 2.5rem;
+            }
+            .hero-text { align-items: center; order: 2; }
+            .hero-right { order: 1; }
+            .photo-wrap { width: clamp(180px, 42vw, 280px); height: clamp(180px, 42vw, 280px); }
+            .hero-actions { justify-content: center; }
+            .hero-desc { text-align: center; }
+        }
+
+        /* Mode toggle (shared) */
+        .toggle {
+            display: inline-flex; align-items: center;
+            background: rgba(86,124,141,.2);
+            border: 1px solid rgba(86,124,141,.42);
+            border-radius: 2rem; padding: 4px; margin-top: 2.5rem;
+        }
+
+        .t-btn {
+            padding: .35rem 1.1rem; border-radius: 1.5rem;
+            border: 1px solid transparent;
+            font-family: 'JetBrains Mono',monospace; font-size: .76rem;
+            cursor: pointer; transition: all .25s;
+            background: none; color: rgba(200,217,230,.78);
+        }
+
+        .t-btn.active { background: rgba(86,124,141,.32); color: #C8D9E6; border-color: rgba(86,124,141,.58); }
+
+        /* Section titles */
+        .sec-title { font-size: clamp(2rem, 4.5vw, 3.5rem); font-weight: 700; text-align: center; margin-bottom: 3rem; letter-spacing: -.02em; }
+        .sec-title .accent { color: #C8D9E6; }
+
+        /* Stats */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(260px,1fr)); gap: 1.25rem; margin-bottom: 4rem; }
+
+        .stat-card {
+            background: #FFFFFF; border: 1px solid rgba(86,124,141,.35);
+            border-radius: 14px; padding: clamp(1.25rem, 2vw, 2rem) clamp(1.25rem, 2vw, 1.75rem);
+            transition: border-color .3s, transform .2s;
+        }
+
+        .stat-card:hover { border-color: rgba(86,124,141,.52); transform: translateY(-2px); }
+
+        .s-lbl { font-size: clamp(0.67rem, 0.8vw, 0.8rem); color: rgba(200,217,230,.6); letter-spacing: .06em; text-transform: uppercase; margin-bottom: .4rem; }
+        .s-val { font-size: clamp(0.88rem, 1.1vw, 1.1rem); font-weight: 600; margin-bottom: .25rem; }
+        .s-sub { font-size: clamp(0.72rem, 0.9vw, 0.9rem); color: rgba(200,217,230,.72); margin-bottom: .75rem; }
+        .s-badge {
+            display: inline-flex; align-items: center; gap: .25rem;
+            background: rgba(86,124,141,.28); color: #C8D9E6;
+            border: 1px solid rgba(86,124,141,.48); border-radius: 5px;
+            padding: 3px 10px; font-size: clamp(0.67rem, 0.8vw, 0.8rem);
+        }
+
+        /* Short Profile */
+        .profile-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; align-items: start; margin-bottom: 2.5rem; }
+
+        .profile-img {
+            background: #FFFFFF; border: 1px solid rgba(86,124,141,.35);
+            border-radius: 16px; overflow: hidden; aspect-ratio: 1/1;
+        }
+
+        .profile-img img { width:100%;height:100%;object-fit:cover;object-position:top center;filter:brightness(.85)saturate(.9); }
+
+        .profile-desc { font-size: 1.2rem; font-weight: 600; line-height: 1.5; margin-bottom: 1.75rem; }
+
+        .t-lbl { font-size: clamp(0.67rem, 0.82vw, 0.82rem); color: rgba(200,217,230,.6); letter-spacing: .06em; text-transform: uppercase; margin-bottom: .5rem; }
+        .t-sect { margin-bottom: 1.4rem; }
+
+        .pills { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+        .pill {
+            padding: 4px 13px; border-radius: 5px; font-size: clamp(0.7rem, 0.85vw, 0.88rem);
+            border: 1px solid rgba(86,124,141,.42); background: #FFFFFF;
+            color: rgba(200,217,230,.97); transition: all .2s;
+        }
+
+        .pill:hover { border-color: rgba(86,124,141,.58); color: #C8D9E6; }
+
+        .pill-g { background: rgba(86,124,141,.22); border-color: rgba(86,124,141,.5); color: #C8D9E6; }
+
+        /* Scoop + CTA */
+        .scoop {
+            background: rgba(200,217,230,.25); border: 1px solid rgba(86,124,141,.22);
+            border-radius: 16px; padding: 1.75rem;
+        }
+
+        .scoop-lbl { font-size: .67rem; color: rgba(200,217,230,.6); letter-spacing: .06em; text-transform: uppercase; margin-bottom: .6rem; }
+        .scoop-txt { font-size: .86rem; color: rgba(200,217,230,.95); line-height: 1.9; }
+        .scoop-txt .a { color: #C8D9E6; }
+
+        .q-box {
+            background: linear-gradient(135deg,rgba(200,217,230,.5),rgba(200,217,230,.35));
+            border: 1px solid rgba(86,124,141,.38);
+            border-radius: 16px; padding: 1.75rem;
+            display: flex; flex-direction: column; gap: 1rem;
+        }
+
+        .q-box h3 { font-size: .95rem; font-weight: 600; }
+
+        .copy-btn {
+            display: inline-flex; align-items: center; gap: .5rem;
+            background: rgba(86,124,141,.25); border: 1px solid rgba(86,124,141,.48);
+            color: #fff; font-family: 'JetBrains Mono',monospace; font-size: .76rem;
+            padding: .55rem 1.1rem; border-radius: 8px; cursor: pointer;
+            transition: all .2s; width: fit-content;
+        }
+
+        .copy-btn:hover { background: rgba(86,124,141,.28); border-color: rgba(86,124,141,.62); color: #C8D9E6; }
+
+        /* Projects */
+        .proj-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2rem;
+        }
+
+        @media (max-width: 640px) {
+            .proj-grid { grid-template-columns: 1fr; }
+        }
+
+        .proj-card {
+            background: #FFFFFF; border: 1px solid rgba(86,124,141,.35);
+            border-radius: 16px; overflow: hidden; transition: all .3s;
+        }
+
+        .proj-card:hover { border-color: rgba(86,124,141,.5); transform: translateY(-4px); }
+
+        .proj-thumb { width:100%;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;font-size:3.2rem; }
+        .t1{background:linear-gradient(135deg,rgba(18,113,255,.3),rgba(221,74,255,.25))}
+        .t2{background:linear-gradient(135deg,rgba(221,74,255,.25),rgba(200,50,50,.25))}
+        .t3{background:linear-gradient(135deg,rgba(100,220,255,.25),rgba(18,113,255,.3))}
+        .t4{background:linear-gradient(135deg,rgba(180,180,50,.2),rgba(100,220,255,.25))}
+
+        .proj-body { padding: clamp(1.5rem, 2vw, 2.25rem); }
+        .proj-name { font-size: clamp(1rem, 1.3vw, 1.3rem); font-weight: 700; margin-bottom: .55rem; }
+        .proj-desc { font-size: clamp(0.82rem, 0.95vw, 0.98rem); color: rgba(200,217,230,.78); line-height: 1.8; margin-bottom: 1.1rem; }
+        .proj-tags { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1rem; }
+
+        .tg {
+            font-size: clamp(0.65rem, 0.78vw, 0.78rem); background: rgba(86,124,141,.2);
+            color: rgba(200,217,230,.93); border: 1px solid rgba(86,124,141,.4);
+            padding: 3px 9px; border-radius: 4px;
+        }
+
+        .proj-lnk {
+            display: inline-flex; align-items: center; gap: .3rem;
+            font-size: .7rem; color: rgba(200,217,230,.95); text-decoration: none;
+            border: 1px solid rgba(86,124,141,.48); padding: 3px 10px; border-radius: 5px;
+            transition: all .2s;
+        }
+
+        .proj-lnk:hover { background: rgba(86,124,141,.28); }
+
+        /* Experience */
+        .exp-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(250px,1fr)); gap: 1.5rem; }
+
+        .exp-card {
+            background: #FFFFFF; border: 1px solid rgba(86,124,141,.35);
+            border-radius: 16px; padding: 1.5rem; transition: all .3s;
+        }
+
+        .exp-card:hover { border-color: rgba(86,124,141,.5); transform: translateY(-2px); }
+
+        .exp-icon { width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;margin-bottom:1rem; }
+        .ei1{background:linear-gradient(135deg,#6c00a2,#1271ff)}
+        .ei2{background:linear-gradient(135deg,#dd4aff,#ff6b6b)}
+        .ei3{background:linear-gradient(135deg,#64dcff,#1271ff)}
+        .ei4{background:linear-gradient(135deg,#ffb400,#ff6b6b)}
+
+        .exp-title { font-size: .9rem; font-weight: 700; margin-bottom: .4rem; }
+        .exp-desc { font-size: .74rem; color: rgba(200,217,230,.78); line-height: 1.7; }
+
+        /* Journey */
+        .j-head { font-size: clamp(1.6rem, 3.5vw, 2.6rem); font-weight: 600; margin-bottom: .6rem; letter-spacing: -.02em; }
+        .j-sub { font-size: clamp(0.82rem, 0.95vw, 1rem); color: rgba(200,217,230,.72); line-height: 1.7; margin-bottom: 3.5rem; max-width: 560px; }
+
+        .timeline { display: flex; flex-direction: column; gap: 4rem; }
+
+        .tl-item { display: grid; grid-template-columns: 110px 1fr; gap: 2.5rem; align-items: start; }
+
+        .tl-yr { display: flex; align-items: center; gap: .75rem; font-size: clamp(1.5rem, 2.5vw, 2.2rem); font-weight: 700; color: rgba(86,124,141,.62); }
+
+        .tl-dot { width:11px;height:11px;background:#C8D9E6;border-radius:50%;box-shadow:0 0 10px #C8D9E6,0 0 20px rgba(86,124,141,.52);flex-shrink:0; }
+
+        .tl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start; }
+
+        .tl-txt { font-size: clamp(0.8rem, 0.95vw, 0.98rem); color: rgba(200,217,230,.9); line-height: 1.9; }
+        .tl-txt .hl { color: #C8D9E6; }
+
+        .tl-bul { list-style: none; margin-top: .75rem; }
+        .tl-bul li { display:flex;align-items:flex-start;gap:.5rem;margin-bottom:.2rem;font-size:clamp(0.76rem, 0.9vw, 0.92rem);color:rgba(200,217,230,.83); }
+        .tl-bul li::before { content:'▶';color:#C8D9E6;font-size:.52rem;margin-top:.4rem;flex-shrink:0; }
+
+        .tl-img {
+            background: #FFFFFF; border: 1px solid rgba(86,124,141,.35);
+            border-radius: 12px; aspect-ratio: 4/3;
+            display: flex; align-items: center; justify-content: center; font-size: 3rem;
+        }
+
+        /* ── Animated grid — hero background ── */
+        .hero { position: relative; overflow: hidden; }
+
+        /* hero content layers above grid */
+        .hero-text, .hero-right { position: relative; z-index: 1; }
+
+        #agrid {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        #agrid svg {
+            position: absolute;
+            inset: -20% 0;
+            width: 100%;
+            height: 140%;
+            transform: skewY(8deg);
+            fill: rgba(200,217,230,0.25);
+            stroke: rgba(200,217,230,0.15);
+            stroke-width: 0.5;
+            /* radial mask — brightest behind the heading, fades to edges */
+            -webkit-mask-image: radial-gradient(ellipse 70% 60% at 35% 50%, black 0%, transparent 100%);
+            mask-image: radial-gradient(ellipse 70% 60% at 35% 50%, black 0%, transparent 100%);
+        }
+
+        /* Resume outer — no longer needs grid styles */
+        .resume-outer { position: relative; overflow: hidden; }
+
+
+        /* ── Resume card ── */
+        .resume-card {
+            background: rgba(200,217,230,.25);
+            border: 1px solid rgba(86,124,141,.35);
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .res-header {
+            padding: 2rem 2.5rem 1.75rem;
+            border-bottom: 1px solid rgba(86,124,141,.22);
+            display: flex; flex-direction: column; gap: .5rem;
+            position: relative;
+        }
+
+        .res-name {
+            font-size: clamp(1.5rem,3vw,2.2rem);
+            font-weight: 700; letter-spacing: -.02em; color: #fff;
+        }
+
+        .res-contact {
+            font-size: .74rem; color: rgba(200,217,230,.72);
+            display: flex; flex-wrap: wrap; gap: .4rem; align-items: center;
+        }
+
+        .res-contact a { color: rgba(200,217,230,.92); text-decoration: none; transition: color .2s; }
+        .res-contact a:hover { color: #C8D9E6; }
+        .res-sep { color: rgba(86,124,141,.58); }
+
+        .res-dl-btn {
+            display: inline-flex; align-items: center; gap: .45rem;
+            background: rgba(86,124,141,.28); border: 1px solid rgba(86,124,141,.58);
+            color: #C8D9E6; font-family: 'JetBrains Mono',monospace;
+            font-size: .72rem; font-weight: 600; letter-spacing: .05em;
+            padding: .5rem 1.1rem; border-radius: 6px; text-decoration: none;
+            transition: all .2s; width: fit-content; margin-top: .5rem;
+        }
+
+        .res-dl-btn:hover { background: rgba(86,124,141,.4); }
+
+        .res-section {
+            padding: 1.75rem 2.5rem;
+            border-bottom: 1px solid rgba(86,124,141,.2);
+        }
+
+        .res-section:last-child { border-bottom: none; }
+
+        .res-sec-title {
+            font-size: .68rem; font-weight: 700; letter-spacing: .12em;
+            text-transform: uppercase; color: #C8D9E6;
+            margin-bottom: 1.5rem; padding-bottom: .5rem;
+            border-bottom: 1px solid rgba(86,124,141,.42);
+        }
+
+        .res-job { margin-bottom: 1.75rem; }
+        .res-job:last-of-type { margin-bottom: 0; }
+
+        .res-job-header {
+            display: flex; justify-content: space-between;
+            align-items: flex-start; gap: 1rem; margin-bottom: .6rem;
+            flex-wrap: wrap;
+        }
+
+        .res-job-title { font-size: .88rem; font-weight: 700; color: #fff; margin-bottom: .2rem; }
+        .res-job-org { font-size: .74rem; color: rgba(200,217,230,.72); }
+        .res-job-date { font-size: .72rem; color: rgba(200,217,230,.92); white-space: nowrap; flex-shrink: 0; margin-top: .15rem; }
+
+        .res-body { font-size: .78rem; color: rgba(200,217,230,.87); line-height: 1.9; }
+
+        .res-bullets { list-style: none; margin-top: .5rem; display: flex; flex-direction: column; gap: .45rem; }
+
+        .res-bullets li {
+            display: flex; align-items: flex-start; gap: .6rem;
+            font-size: .76rem; color: rgba(200,217,230,.87); line-height: 1.8;
+        }
+
+        .res-bullets li::before { content: '▶'; color: #C8D9E6; font-size: .5rem; margin-top: .45rem; flex-shrink: 0; }
+
+        .res-skill-block { margin-bottom: 1.25rem; }
+        .res-skill-block:last-child { margin-bottom: 0; }
+
+        .res-skill-label {
+            font-size: .67rem; color: rgba(200,217,230,.6);
+            letter-spacing: .07em; text-transform: uppercase;
+            margin-bottom: .6rem;
+        }
+
+        @media (max-width: 600px) {
+            .res-header, .res-section { padding: 1.5rem; }
+            .res-job-header { flex-direction: column; gap: .25rem; }
+        }
+
+        /* Let's Talk */
+        .talk {
+            padding: 6rem 2rem 0; text-align: center;
+        }
+
+        .talk-title { font-size: clamp(2rem,6vw,4rem); font-weight: 700; letter-spacing: -.03em; margin-bottom: 1rem; }
+
+        .talk-sub { font-size: clamp(0.88rem, 1.05vw, 1.1rem); color: rgba(200,217,230,.78); max-width: 620px; margin: 0 auto 2.5rem; line-height: 1.9; }
+
+        .cta-lnk {
+            display: inline-flex; align-items: center; gap: .5rem;
+            background: none; border: 1px solid rgba(86,124,141,.62);
+            color: #fff; font-family: 'JetBrains Mono',monospace; font-size: .88rem;
+            padding: .75rem 1.75rem; border-radius: 8px; text-decoration: none;
+            transition: all .3s;
+        }
+
+        .cta-lnk:hover { border-color: #C8D9E6; color: #C8D9E6; }
+
+        .talk-contact-form {
+            max-width: 600px; margin: 3rem auto 0; text-align: left;
+        }
+
+        /* Footer */
+        .footer {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 1.5rem 2rem; margin-top: 4rem;
+            border-top: 1px solid rgba(86,124,141,.22);
+            flex-wrap: wrap; gap: 1rem;
+        }
+
+        .foot-name { font-size: .8rem; color: rgba(200,217,230,.78); }
+
+        .social-row { display: flex; gap: .75rem; }
+
+        .soc-btn {
+            width: 36px; height: 36px; border-radius: 50%;
+            border: 1px solid rgba(86,124,141,.5);
+            display: flex; align-items: center; justify-content: center;
+            text-decoration: none; color: #C8D9E6; font-size: .8rem;
+            transition: all .2s;
+        }
+
+        .soc-btn:hover { background: rgba(86,124,141,.28); }
+
+        /* ── PERSONAL VIEW ── */
+        .personal-hero {
+            min-height: 100vh;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            text-align: center; padding: 7rem 2rem 5rem;
+        }
+
+        .per-h1 { font-size: clamp(2rem,5.5vw,3.8rem); font-weight: 700; line-height: 1.2; letter-spacing: -.02em; margin-bottom: .75rem; }
+        .per-h1 .name { color: #C8D9E6; }
+
+        .per-sub { font-size: .82rem; color: rgba(200,217,230,.78); margin-bottom: .4rem; }
+        .per-built { font-size: .76rem; color: rgba(200,217,230,.68); }
+
+        /* Two-col blurb */
+        .per-blurbs { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 4rem; }
+
+        .blurb {
+            background: #FFFFFF; border: 1px solid rgba(86,124,141,.35);
+            border-radius: 14px; padding: 1.5rem;
+            font-size: .82rem; color: rgba(200,217,230,.9); line-height: 1.9;
+        }
+
+        /* Components of life */
+        .comp-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap: 1.25rem; }
+
+        .comp-card {
+            border-radius: 14px; overflow: hidden; cursor: pointer;
+            transition: transform .25s;
+        }
+
+        .comp-card:hover { transform: scale(1.02); }
+
+        .comp-img {
+            aspect-ratio: 3/4;
+            display: flex; align-items: flex-end; padding: 1rem;
+        }
+
+        .ci1{background:linear-gradient(160deg,rgba(0,60,30,.85),rgba(0,18,10,.97))}
+        .ci2{background:linear-gradient(160deg,rgba(80,0,120,.85),rgba(20,0,45,.97))}
+        .ci3{background:linear-gradient(160deg,rgba(0,35,110,.85),rgba(0,8,40,.97))}
+        .ci4{background:linear-gradient(160deg,rgba(110,40,0,.85),rgba(40,10,0,.97))}
+
+        .comp-cat { font-size: .67rem; color: #C8D9E6; letter-spacing: .1em; text-transform: uppercase; display: block; margin-bottom: .25rem; }
+        .comp-name { font-size: .88rem; font-weight: 600; }
+
+        /* Thank you */
+        .thankyou { padding: 8rem 2rem; text-align: center; }
+        .ty-h2 { font-size: clamp(2rem,5vw,3.5rem); font-weight: 700; line-height: 1.2; letter-spacing: -.02em; }
+        .ty-h2 .a { color: #C8D9E6; }
+
+        /* ── CONTACT VIEW ── */
+        .contact-body { max-width: 620px; padding: 5rem 2rem; }
+
+        .ct-h2 { font-size: clamp(1.5rem,3vw,2.2rem); font-weight: 700; margin-bottom: 2.5rem; letter-spacing: -.02em; }
+
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.25rem; }
+        .form-grp { margin-bottom: 1.25rem; }
+        .form-grp label { display: block; font-size: .68rem; color: rgba(200,217,230,.68); letter-spacing: .08em; text-transform: uppercase; margin-bottom: .5rem; }
+
+        .form-grp input, .form-grp textarea {
+            width: 100%; background: rgba(200,217,230,.2);
+            border: 1px solid rgba(86,124,141,.42); border-radius: 8px;
+            padding: 10px 14px; color: #fff;
+            font-family: 'JetBrains Mono',monospace; font-size: .78rem;
+            transition: border-color .2s; outline: none;
+        }
+
+        .form-grp input::placeholder, .form-grp textarea::placeholder { color: rgba(200,217,230,.4); }
+        .form-grp input:focus, .form-grp textarea:focus { border-color: rgba(86,124,141,.58); }
+        .form-grp textarea { height: 130px; resize: vertical; }
+
+        .send-btn {
+            width: 100%; background: transparent;
+            border: 1px solid rgba(86,124,141,.58); color: #fff;
+            padding: 12px; border-radius: 8px;
+            font-family: 'JetBrains Mono',monospace; font-size: .84rem;
+            cursor: pointer; display: flex; align-items: center;
+            justify-content: center; gap: 8px; transition: all .2s;
+        }
+
+        .send-btn:hover { border-color: #C8D9E6; color: #C8D9E6; }
+
+        .email-bar {
+            margin-top: 2rem; display: flex; align-items: center; gap: .75rem;
+            background: #FFFFFF; border: 1px solid rgba(86,124,141,.38);
+            border-radius: 8px; padding: .75rem 1rem; font-size: .78rem;
+        }
+
+        .email-icon { color: #C8D9E6; }
+
+        .copy-em {
+            margin-left: auto; background: transparent;
+            border: 1px solid rgba(86,124,141,.48); color: rgba(200,217,230,.78);
+            width: 30px; height: 30px; border-radius: 6px;
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+            transition: all .2s;
+        }
+
+        .copy-em:hover { border-color: #C8D9E6; color: #C8D9E6; }
+
+        .green-strip {
+            padding: 8rem 2rem;
+            background: linear-gradient(135deg,rgba(47,65,86,.9),rgba(86,124,141,.5));
+            text-align: center; position: relative; overflow: hidden;
+        }
+
+        .green-strip::before {
+            content:''; position:absolute; inset:0;
+            background: radial-gradient(ellipse at center, rgba(86,124,141,.32), transparent 70%);
+        }
+
+        .peer-btn {
+            display: inline-flex; align-items: center; gap: .5rem;
+            margin-top: 1.5rem; background: rgba(86,124,141,.2);
+            border: 1px solid rgba(86,124,141,.52); color: #C8D9E6;
+            font-family: 'JetBrains Mono',monospace; font-size: .8rem;
+            padding: .6rem 1.5rem; border-radius: 2rem; cursor: pointer;
+            transition: all .2s; text-decoration: none;
+        }
+
+        .peer-btn:hover { background: rgba(86,124,141,.32); }
+
+        /* ── Scroll reveal ── */
+        .reveal { opacity: 0; transform: translateY(22px); transition: opacity .55s ease-out, transform .55s ease-out; }
+        .reveal.vis { opacity: 1; transform: translateY(0); }
+
+        /* Component grid: 4 per row on desktop */
+        @media (min-width: 900px) {
+            .comp-grid { grid-template-columns: repeat(4, 1fr); }
+        }
+
+        /* ── Responsive ── */
+        @media (max-width: 700px) {
+            nav { padding: 0 1.25rem; }
+            .nav-cta { display: none; }
+            .profile-grid, .per-blurbs, .tl-item, .tl-grid { grid-template-columns: 1fr; }
+            .tl-item { gap: 1rem; }
+            .form-row { grid-template-columns: 1fr; }
+            .footer { flex-direction: column; text-align: center; }
+            .overlay-body { padding: 2.5rem 1.5rem; }
+        }
+
+        @media (max-width: 480px) {
+            .hero, .personal-hero { padding: 6rem 1.25rem 3.5rem; }
+            .wrap { padding: 3.5rem 1.25rem; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+        }
+
+        /* ── LIGHT CARD OVERRIDES — white/sky cards on navy bg ── */
+
+        /* Default pill — on dark navy bg */
+        .pill {
+            background: rgba(86,124,141,.18);
+            border-color: rgba(86,124,141,.4);
+            color: rgba(200,217,230,.92);
+        }
+        .pill:hover { border-color: rgba(86,124,141,.65); color: #C8D9E6; }
+
+        /* Stat cards — white bg, navy text */
+        .stat-card { color: #2F4156; }
+        .stat-card .s-lbl { color: rgba(47,65,86,.5); }
+        .stat-card .s-val { color: #2F4156; font-weight: 700; }
+        .stat-card .s-sub { color: rgba(47,65,86,.58); }
+        .stat-card .s-badge {
+            background: rgba(86,124,141,.12);
+            color: #567C8D;
+            border-color: rgba(86,124,141,.28);
+        }
+
+        /* Project cards — white bg, navy text */
+        .proj-card { color: #2F4156; }
+        .proj-card .proj-name { color: #2F4156; }
+        .proj-card .proj-desc { color: rgba(47,65,86,.62); }
+        .proj-card .tg {
+            background: rgba(86,124,141,.1);
+            color: #567C8D;
+            border-color: rgba(86,124,141,.25);
+        }
+        .proj-card .proj-lnk {
+            color: #567C8D;
+            border-color: rgba(86,124,141,.35);
+        }
+        .proj-card .proj-lnk:hover { background: rgba(86,124,141,.12); }
+
+        /* Experience cards */
+        .exp-card { color: #2F4156; }
+        .exp-card .exp-title { color: #2F4156; }
+        .exp-card .exp-desc { color: rgba(47,65,86,.62); }
+
+        /* Personal blurbs */
+        .blurb { color: rgba(47,65,86,.78); }
+
+        /* Q-box — sky blue bg, navy text */
+        .q-box { color: #2F4156; }
+        .q-box h3 { color: #2F4156; }
+        .copy-btn {
+            background: rgba(47,65,86,.08);
+            border-color: rgba(47,65,86,.22);
+            color: #2F4156;
+        }
+        .copy-btn:hover {
+            background: rgba(86,124,141,.18);
+            border-color: rgba(86,124,141,.45);
+            color: #567C8D;
+        }
+
+        /* Email bar — white bg, navy text */
+        .email-bar { color: #2F4156; }
+        .email-icon { color: #567C8D; }
+        .copy-em {
+            border-color: rgba(47,65,86,.2);
+            color: rgba(47,65,86,.55);
+        }
+        .copy-em:hover { border-color: #567C8D; color: #567C8D; }
+
+        /* ── RESUME CARD — fully white, all text navy ── */
+        .resume-card {
+            background: #FFFFFF;
+            border: 1px solid rgba(86,124,141,.2);
+            box-shadow: 0 4px 32px rgba(47,65,86,.12);
+        }
+        .res-header {
+            border-bottom-color: rgba(86,124,141,.18);
+        }
+        .res-name { color: #2F4156; }
+        .res-contact { color: rgba(47,65,86,.58); }
+        .res-contact a { color: #567C8D; }
+        .res-contact a:hover { color: #2F4156; }
+        .res-sep { color: rgba(47,65,86,.28); }
+        .res-dl-btn {
+            background: rgba(86,124,141,.1);
+            border-color: rgba(86,124,141,.35);
+            color: #567C8D;
+        }
+        .res-dl-btn:hover { background: rgba(86,124,141,.18); }
+        .res-section { border-bottom-color: rgba(86,124,141,.14); }
+        .res-sec-title {
+            color: #567C8D;
+            border-bottom-color: rgba(86,124,141,.18);
+        }
+        .res-job-title { color: #2F4156; }
+        .res-job-org { color: rgba(47,65,86,.58); }
+        .res-job-date { color: #567C8D; }
+        .res-body { color: rgba(47,65,86,.72); }
+        .res-bullets li { color: rgba(47,65,86,.72); }
+        .res-bullets li::before { color: #567C8D; }
+        .res-skill-label { color: rgba(47,65,86,.48); }
+        .resume-card .pill {
+            background: rgba(86,124,141,.1);
+            border-color: rgba(86,124,141,.28);
+            color: #567C8D;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Animated gradient background -->
+<div class="grad-bg">
+    <div class="grad-inner">
+        <div class="g1"></div>
+        <div class="g2"></div>
+        <div class="g3"></div>
+        <div class="g4"></div>
+        <div class="g5"></div>
+        <div class="i-blob" id="iblob"></div>
+    </div>
+</div>
+
+<div class="page-shell">
+
+<!-- ── NAVBAR ── -->
+<nav>
+    <div class="nav-logo" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+        <span data-i18n="overlay_name">Darien</span> <div class="nav-dot"></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:1rem;">
+        <a class="nav-cta" onclick="scrollToSection('sec-contact')" data-i18n="nav_cta">Get In Touch ↗</a>
+        <button class="nav-hamburger" onclick="openMenu()" aria-label="Open menu">
+            <svg width="22" height="14" viewBox="0 0 22 14" fill="none">
+                <rect width="22" height="2" rx="1" fill="currentColor"/>
+                <rect y="6" width="22" height="2" rx="1" fill="currentColor"/>
+                <rect y="12" width="22" height="2" rx="1" fill="currentColor"/>
+            </svg>
+        </button>
+    </div>
+</nav>
+
+<!-- Overlay backdrop -->
+<div class="menu-backdrop" id="menuBackdrop" onclick="closeMenu()"></div>
+
+<!-- Full-screen menu overlay -->
+<div class="menu-overlay" id="menuOverlay" role="dialog" aria-modal="true" aria-label="Navigation menu">
+    <button class="overlay-close" onclick="closeMenu()" aria-label="Close menu">✕</button>
+
+    <div class="overlay-content">
+        <!-- Large name with animated dot -->
+        <div class="overlay-header">
+            <span class="overlay-bigname" data-i18n="overlay_name">Darien</span>
+            <div class="overlay-bigdot"></div>
+        </div>
+
+        <!-- Language dropdown -->
+        <div class="lang-dd-wrap" id="langDdWrap">
+            <button class="lang-dd-btn" onclick="toggleLangDropdown(event)" id="langDdBtn" aria-haspopup="listbox">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                <span id="langDdLabel">English</span>
+                <span class="lang-dd-chevron" aria-hidden="true">▾</span>
+            </button>
+            <div class="lang-dd-menu" id="langDdMenu" role="listbox" aria-label="Select language">
+                <div class="lang-dd-lbl">Language</div>
+                <div class="lang-dd-opt active" id="ddopt-en" onclick="setLang('en')" role="option" aria-selected="true">
+                    🇺🇸 <span>English</span><span class="lang-dd-check">✓</span>
+                </div>
+                <div class="lang-dd-opt" id="ddopt-es" onclick="setLang('es')" role="option" aria-selected="false">
+                    🇪🇸 <span>Español</span><span class="lang-dd-check">✓</span>
+                </div>
+                <div class="lang-dd-opt" id="ddopt-th" onclick="setLang('th')" role="option" aria-selected="false">
+                    🇹🇭 <span>ไทย</span><span class="lang-dd-check">✓</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="overlay-nav-section" role="navigation" aria-label="Site navigation">
+            <div class="overlay-pro-wrap" id="overlayProWrap">
+                <button class="overlay-main-link" onclick="toggleProMenu()" aria-expanded="false" aria-controls="overlayProMenu">
+                    <span data-i18n="nav_pro">Professional</span>
+                    <span class="overlay-chevron" aria-hidden="true">+</span>
+                </button>
+                <div class="overlay-submenu" id="overlayProMenu">
+                    <a onclick="scrollToSection('sec-hero')" data-i18n="sub_hero">Hero</a>
+                    <a onclick="scrollToSection('sec-overview')" data-i18n="sub_overview">Quick Overview</a>
+                    <a onclick="scrollToSection('sec-snapshot')" data-i18n="sub_snapshot">Professional Snapshot</a>
+                    <a onclick="scrollToSection('sec-work')" data-i18n="sub_work">Recent Work</a>
+                    <a onclick="scrollToSection('sec-journey')" data-i18n="sub_journey">Journey Report</a>
+                    <a onclick="scrollToSection('sec-resume')" data-i18n="sub_resume">Full Resume</a>
+                </div>
+            </div>
+            <button class="overlay-contact-link" onclick="scrollToSection('sec-contact')">
+                <span data-i18n="nav_contact">Contact</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     PROFESSIONAL VIEW
+══════════════════════════════════════════ -->
+<div id="view-pro" class="view active">
+
+    <!-- Hero — two-column -->
+    <section class="hero" id="sec-hero">
+        <div id="agrid"></div>
+        <!-- Left: text -->
+        <div class="hero-text">
+            <p class="hero-role" data-i18n="hero_role">IT + Communications Student</p>
+            <h1 class="hero-h1">
+                <span data-i18n="hero_greeting">Hello I'm</span>
+                <span class="name" data-i18n="hero_name">Darien Duanchan</span>
+            </h1>
+            <p class="hero-desc" data-i18n="hero_desc">
+                IT strategy and digital transformation, bridging technical workflows, stakeholder communication, and systems documentation.
+            </p>
+
+            <!-- CV button + download + socials -->
+            <div class="hero-actions">
+                <a href="#resume" onclick="document.getElementById('resume').scrollIntoView({behavior:'smooth'});return false;" class="cv-btn">
+                    <span data-i18n="hero_cv">View CV</span>
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </a>
+
+                <div class="hero-socials">
+                    <a href="mailto:darien.duanchan@gmail.com" class="hero-soc" aria-label="Email">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                    </a>
+                    <a href="https://linkedin.com/in/duanchan-d" target="_blank" rel="noopener" class="hero-soc" aria-label="LinkedIn">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+                    </a>
+                </div>
+            </div>
+
+            <!-- PERSONAL TOGGLE HIDDEN
+            <div class="toggle">
+                <button class="t-btn active" onclick="show('pro')">Professional</button>
+                <button class="t-btn"        onclick="show('per')">Personal</button>
+            </div>
+            -->
+        </div>
+
+        <!-- Right: photo -->
+        <div class="hero-right">
+            <div class="photo-wrap">
+                <div class="photo-ring"></div>
+                <div class="photo-glow"></div>
+                <img src="assets_images/darien.png" alt="Darien Duanchan" class="photo"
+                     onerror="this.style.display='none';this.parentElement.insertAdjacentHTML('beforeend','<div style=\'width:100%;height:100%;border-radius:50%;background:linear-gradient(135deg,rgba(86,124,141,.7),rgba(47,65,86,.7));display:flex;align-items:center;justify-content:center;font-size:3rem;\'>DD</div>')">
+            </div>
+        </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- Quick Overview -->
+    <div class="wrap reveal" id="sec-overview">
+
+        <h2 class="sec-title" data-i18n="sec_overview">Quick Overview</h2>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="s-lbl" data-i18n="lbl_education">Education</div>
+                <div class="s-val" data-i18n="ov_edu_val">George Mason University</div>
+                <div class="s-sub" data-i18n="ov_edu_sub">Jun 2022 – Dec 2027 · Fairfax, VA</div>
+                <span class="s-badge" data-i18n="ov_edu_badge">★ BA Comms + IT Minor</span>
+            </div>
+            <div class="stat-card">
+                <div class="s-lbl" data-i18n="lbl_internship">Internship</div>
+                <div class="s-val">Iron Bow Technologies</div>
+                <div class="s-sub" data-i18n="ov_int_sub">Jun 2025 – Aug 2025</div>
+                <span class="s-badge" data-i18n="ov_int_badge">★ HR &amp; Project Intern</span>
+            </div>
+            <div class="stat-card">
+                <div class="s-lbl" data-i18n="lbl_focus">Focus Area</div>
+                <div class="s-val" data-i18n="ov_foc_val">IT Strategy &amp; Digital Transformation</div>
+                <div class="s-sub" data-i18n="ov_foc_sub">Workflow Analysis · Technical Communication</div>
+                <span class="s-badge" data-i18n="ov_foc_badge">★ Strategy-Focused</span>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Professional Snapshot -->
+    <div class="wrap reveal" id="sec-snapshot">
+
+        <h2 class="sec-title" data-i18n="sec_snapshot_title">Professional Snapshot</h2>
+
+        <div class="profile-grid" id="sec-about">
+            <div class="profile-img">
+                <img src="assets_images/darien.png" alt="Darien Duanchan"
+                     onerror="this.style.display='none'">
+            </div>
+            <div>
+                <div class="t-sect">
+                    <div class="t-lbl" data-i18n="lbl_stack">Primary stack</div>
+                    <div class="pills">
+                        <span class="pill pill-g">Python</span>
+                    </div>
+                </div>
+
+                <div class="t-sect">
+                    <div class="t-lbl" data-i18n="lbl_tools">Tools</div>
+                    <div class="pills">
+                        <span class="pill">Synthesia</span>
+                        <span class="pill">Canva</span>
+                        <span class="pill">DaVinci Pro</span>
+                        <span class="pill">VS Code</span>
+                        <span class="pill">Github</span>
+                        <span class="pill">Jira</span>
+                        <span class="pill">Teams</span>
+                        <span class="pill">Google Workspace</span>
+                    </div>
+                </div>
+
+                <div class="t-sect">
+                    <div class="t-lbl" data-i18n="lbl_langs">Languages</div>
+                    <div class="pills">
+                        <span class="pill">English (Native / C2)</span>
+                        <span class="pill">Thai (B1)</span>
+                        <span class="pill">Lao (B1)</span>
+                        <span class="pill">Spanish (B2)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Projects -->
+    <div class="wrap reveal" id="sec-work">
+        <h2 class="sec-title" data-i18n-html="sec_work_title">A small selection of <span class="accent">recent work</span></h2>
+
+        <div class="proj-grid">
+            <div class="proj-card">
+                <div class="proj-thumb t1" style="background-image:url('assets_images/immerse.png');background-size:cover;background-position:center;font-size:0;"></div>
+                <div class="proj-body">
+                    <div class="proj-name" data-i18n="proj1_name">AI Learning Modules</div>
+                    <p class="proj-desc" data-i18n="proj1_desc">Produced 4 AI-animated learning modules for Iron Bow Technologies, transforming 100+ slides of legacy onboarding content into structured, asynchronous digital learning with Synthesia and Canva.</p>
+                    <div class="proj-tags">
+                        <span class="tg">Synthesia</span>
+                        <span class="tg">Scriptwriting</span>
+                        <span class="tg">Digital Learning</span>
+                    </div>
+                    <div><a href="https://canva.link/bph0qzygtwolzjg" target="_blank" rel="noopener" class="proj-lnk" data-i18n="proj1_link">View Project ↗</a></div>
+                </div>
+            </div>
+
+            <div class="proj-card">
+                <div class="proj-thumb t2" style="background-image:url('assets_images/stakeholder-screenshot.png');background-size:cover;background-position:center top;font-size:0;"></div>
+                <div class="proj-body">
+                    <div class="proj-name" data-i18n="proj2_name">Interview Synthesis Framework</div>
+                    <p class="proj-desc" data-i18n="proj2_desc">Conducted 20+ structured stakeholder interviews across HR and executive leadership, synthesizing 15+ hours of qualitative input into standardized onboarding scripts and workflow documentation.</p>
+                    <div class="proj-tags">
+                        <span class="tg">Stakeholder Research</span>
+                        <span class="tg">Workflow Analysis</span>
+                        <span class="tg">Documentation</span>
+                    </div>
+                    <div><a href="https://docs.google.com/presentation/d/1h3N1gMWRQiI8Eq8uC3sceTHm8JBVR1eZxzozygVGJ08/htmlpresent" target="_blank" class="proj-lnk" data-i18n="proj2_link">View Process ↗</a></div>
+                </div>
+            </div>
+
+            <div class="proj-card">
+                <div class="proj-thumb t3" style="background-image:url('assets_images/portfolio-screenshot.png');background-size:cover;background-position:center top;font-size:0;"></div>
+                <div class="proj-body">
+                    <div class="proj-name" data-i18n="proj3_name">Portfolio Website</div>
+                    <p class="proj-desc" data-i18n="proj3_desc">Built from scratch using HTML, VS Code, and Claude Code. Created to showcase my professional work, projects, and experience while also practicing website development and improving my coding skills through real projects.</p>
+                    <div class="proj-tags">
+                        <span class="tg">HTML</span>
+                        <span class="tg">VS Code</span>
+                        <span class="tg">Claude Code</span>
+                    </div>
+                    <div><a href="https://github.com/darduany/darien_duanchan_portfolio" target="_blank" class="proj-lnk" data-i18n="proj3_link">View GitHub ↗</a></div>
+                </div>
+            </div>
+
+            <div class="proj-card">
+                <div class="proj-thumb t4" style="background-image:url('assets_images/IMG_0930.JPG');background-size:cover;background-position:center;font-size:0;"></div>
+                <div class="proj-body">
+                    <div class="proj-name" data-i18n="proj4_name">Community Outreach &amp; Ops</div>
+                    <p class="proj-desc" data-i18n="proj4_desc">Led operations and community outreach at Somwang Thai Culture Food since 2018, managing team workflows, scheduling, and digital presence across platforms with 500+ followers.</p>
+                    <div class="proj-tags">
+                        <span class="tg">Operations</span>
+                        <span class="tg">Workflow Mgmt</span>
+                        <span class="tg">Community</span>
+                    </div>
+                    <div><a href="https://www.facebook.com/somwang.butta.10" target="_blank" rel="noopener" class="proj-lnk" data-i18n="proj4_link">Learn More ↗</a></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Journey -->
+    <div class="wrap reveal" id="sec-journey">
+        <h2 class="j-head" data-i18n="sec_journey_title">My journey report</h2>
+        <p class="j-sub" data-i18n="journey_sub">I've been building at the intersection of people, communication, and technology. Here's how it unfolded.</p>
+
+        <div class="timeline">
+
+            <div class="tl-item">
+                <div class="tl-yr"><div class="tl-dot"></div> 2026</div>
+                <div class="tl-grid">
+                    <div class="tl-txt" data-i18n-html="jrn_2026">
+                        <p>Currently working as an Operations Manager at Somwang Thai Culture Food while continuing my studies. Added Information Technology as a minor after gaining exposure to technical workflows during my internship.</p>
+                        <ul class="tl-bul">
+                            <li>Managing team operations, scheduling, and training</li>
+                            <li>Applying systems thinking to daily operations</li>
+                            <li>Continuing to develop IT and communication skills</li>
+                        </ul>
+                    </div>
+                    <div class="tl-img" style="background-image:url('assets_images/thai new year.jpg');background-size:cover;background-position:center right;font-size:0;"></div>
+                </div>
+            </div>
+
+            <div class="tl-item">
+                <div class="tl-yr"><div class="tl-dot"></div> 2025</div>
+                <div class="tl-grid">
+                    <div class="tl-txt" data-i18n-html="jrn_2025">
+                        <p>Landed my first technology-focused internship at <span class="hl">Iron Bow Technologies</span>. Built AI-driven learning systems and translated stakeholder insights into structured training content.</p>
+                        <ul class="tl-bul">
+                            <li>Built 4 AI-animated learning modules using Synthesia</li>
+                            <li>Conducted 20+ stakeholder interviews</li>
+                            <li>Turned qualitative insights into scalable training materials</li>
+                        </ul>
+                    </div>
+                    <div class="tl-img" style="background-image:url('assets_images/Iron_Bow_Technologies__Logo.jpg');background-size:contain;background-position:center;background-repeat:no-repeat;font-size:0;"></div>
+                </div>
+            </div>
+
+            <div class="tl-item">
+                <div class="tl-yr"><div class="tl-dot"></div> 2024</div>
+                <div class="tl-grid">
+                    <div class="tl-txt" data-i18n-html="jrn_2024">
+                        <p>Transitioned into Communications to better align with my long-term career goals in technology, communication, and human-centered systems.</p>
+                        <ul class="tl-bul">
+                            <li>Shifted academic focus toward communication and strategy</li>
+                            <li>Began connecting technical learning with storytelling and content structure</li>
+                            <li>Studied abroad and expanded my global perspective</li>
+                        </ul>
+                    </div>
+                    <div class="tl-img" style="background-image:url('assets_images/IMG_0485.jpeg');background-size:cover;background-position:center;font-size:0;"></div>
+                </div>
+            </div>
+
+            <div class="tl-item">
+                <div class="tl-yr"><div class="tl-dot"></div> 2022</div>
+                <div class="tl-grid">
+                    <div class="tl-txt" data-i18n-html="jrn_2022">
+                        <p>Enrolled at <span class="hl">George Mason University</span>, initially pursuing Biology because of my interest in marine life and science.</p>
+                        <ul class="tl-bul">
+                            <li>Built a foundation in analytical thinking and research</li>
+                            <li>Explored early academic interests before refining my career direction</li>
+                        </ul>
+                    </div>
+                    <div class="tl-img" style="background-image:url('assets_images/IMG_4471.jpeg');background-size:cover;background-position:center;font-size:0;"></div>
+                </div>
+            </div>
+
+            <div class="tl-item">
+                <div class="tl-yr"><div class="tl-dot"></div> 2018</div>
+                <div class="tl-grid">
+                    <div class="tl-txt" data-i18n-html="jrn_2018">
+                        <p>Started as Operations Manager at <span class="hl">Somwang Thai Culture Food</span>, taking on leadership and operational responsibilities early.</p>
+                        <ul class="tl-bul">
+                            <li>Managed a team of 5 to 7 in a fast-paced environment</li>
+                            <li>Led scheduling, training, and daily operations</li>
+                            <li>Developed clear communication under pressure</li>
+                        </ul>
+                    </div>
+                    <div class="tl-img" style="background-image:url('assets_images/IMG_0938.JPG');background-size:cover;background-position:center;font-size:0;"></div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- ── FULL RESUME SECTION ── -->
+    <div class="resume-outer" id="sec-resume">
+    <div class="wrap reveal" id="resume">
+        <h2 class="sec-title" data-i18n-html="sec_resume_title">Full <span class="accent">Resume</span></h2>
+
+        <!-- ── English Resume Card ── -->
+        <div id="resume-card-en" class="resume-card">
+            <div class="res-header">
+                <h2 class="res-name">Darien Duanchan</h2>
+                <p class="res-contact">
+                    +1 571-866-3987
+                    <span class="res-sep">·</span>
+                    <a href="mailto:darien.duanchan@gmail.com">darien.duanchan@gmail.com</a>
+                    <span class="res-sep">·</span>
+                    <a href="https://linkedin.com/in/duanchan-d" target="_blank">linkedin.com/in/duanchan-d</a>
+                    <span class="res-sep">·</span>
+                    Reston, VA
+                </p>
+                <a href="assets/darien_duanchan_resume_spry.pdf" download="Darien_Duanchan_Resume.pdf" class="res-dl-btn">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    Download Resume
+                </a>
+            </div>
+            <div class="res-section">
+                <div class="res-sec-title">About Me</div>
+                <p class="res-body">Communication and IT student focused on IT strategy, digital transformation, and emerging technologies. Experience conducting structured research, synthesizing complex information, and producing clear, decision-ready documentation.</p>
+                <p class="res-body" style="margin-top:.75rem">At Iron Bow Technologies, worked within a federal IT solutions environment, translating cross-functional insights into structured outputs supporting internal systems and workflows. Strong interest in applying technologies such as AI to improve efficiency, decision-making, and operational processes.</p>
+            </div>
+            <div class="res-section">
+                <div class="res-sec-title">Experience</div>
+                <div class="res-job">
+                    <div class="res-job-header">
+                        <div>
+                            <div class="res-job-title">Operations Manager (Event &amp; Food Services)</div>
+                            <div class="res-job-org">Somwang Thai Culture Food | Reston, VA</div>
+                        </div>
+                        <div class="res-job-date">Feb. 2018 – Present</div>
+                    </div>
+                    <ul class="res-bullets">
+                        <li>Coordinated high-volume event operations (1,000–5,000 attendees), adapting workflows based on real-time observation of audience behavior and environmental constraints.</li>
+                        <li>Supervised and trained teams of 5–7 staff, emphasizing clear communication, consistency, and rapid problem-solving in fast-paced, public-facing settings.</li>
+                        <li>Tracked customer engagement and operational inputs across digital platforms, supporting informed adjustments to messaging, service flow, and community outreach (500+ followers).</li>
+                    </ul>
+                </div>
+                <div class="res-job">
+                    <div class="res-job-header">
+                        <div>
+                            <div class="res-job-title">Human Resources and Project Intern</div>
+                            <div class="res-job-org">Iron Bow Technologies | Herndon, VA</div>
+                        </div>
+                        <div class="res-job-date">Jun. 2025 – Aug. 2025</div>
+                    </div>
+                    <ul class="res-bullets">
+                        <li>Conducted 20+ structured interviews across HR and executive leadership to analyze organizational systems and workflows within a federal IT solutions environment.</li>
+                        <li>Synthesized 15+ hours of qualitative data into structured documentation supporting onboarding, internal processes, and knowledge standardization.</li>
+                        <li>Developed AI-enabled digital content translating complex business and technical workflows into scalable, repeatable formats.</li>
+                        <li>Collaborated with 8+ cross-functional stakeholders to refine outputs and align documentation with operational goals.</li>
+                    </ul>
+                </div>
+                <div class="res-job">
+                    <div class="res-job-header">
+                        <div>
+                            <div class="res-job-title">Ice Rink Attendant</div>
+                            <div class="res-job-org">Reston Town Center Ice Skating Pavilion | Reston, VA</div>
+                        </div>
+                        <div class="res-job-date">Seasonal, 3 years · rehired 3 seasons in a row: 2020, 2021, 2022</div>
+                    </div>
+                    <ul class="res-bullets">
+                        <li>Assisted about 600 patrons per shift, ensuring a positive and enjoyable experience at the ice rink.</li>
+                        <li>Sustained a 98% safety rate through patron supervision, enhancing the security and enjoyment of the skating environment.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="res-section">
+                <div class="res-sec-title">Education, Certifications &amp; Skills</div>
+                <div class="res-job">
+                    <div class="res-job-header">
+                        <div>
+                            <div class="res-job-title">BA in Communications and Minor in IT</div>
+                            <div class="res-job-org">George Mason University · Fairfax, VA</div>
+                        </div>
+                        <div class="res-job-date">Jun. 2022 – Dec. 2027</div>
+                    </div>
+                </div>
+                <div class="res-skill-block">
+                    <div class="res-skill-label">Relevant Coursework</div>
+                    <p class="res-body">Discrete Structures · Introduction to Computing · IT Architecture Fundamentals · CS50 (Harvard Course) · CS-108</p>
+                </div>
+                <div class="res-skill-block">
+                    <div class="res-skill-label">Technical Skills</div>
+                    <div class="pills">
+                        <span class="pill">Qualitative Research &amp; Analysis</span>
+                        <span class="pill">Research Methods &amp; Data Collection</span>
+                        <span class="pill">Insight Synthesis &amp; Thematic Analysis</span>
+                        <span class="pill">Structured Documentation &amp; Reporting</span>
+                        <span class="pill">IT Systems &amp; Workflow Analysis</span>
+                        <span class="pill">Emerging Technology Research (AI, Digital Transformation)</span>
+                        <span class="pill">Use Case Development &amp; Process Mapping</span>
+                        <span class="pill">Microsoft Office</span>
+                        <span class="pill">Multimedia &amp; Digital Content Tools</span>
+                        <span class="pill">Python (foundational)</span>
+                    </div>
+                </div>
+                <div class="res-skill-block">
+                    <div class="res-skill-label">Soft Skills</div>
+                    <div class="pills">
+                        <span class="pill">Written &amp; Verbal Communication</span>
+                        <span class="pill">Cross-Functional Collaboration</span>
+                        <span class="pill">Stakeholder Engagement</span>
+                        <span class="pill">Information Synthesis</span>
+                        <span class="pill">Attention to Detail</span>
+                        <span class="pill">Adaptability in Fast-Paced Environments</span>
+                        <span class="pill">Workflow Coordination</span>
+                        <span class="pill">Process Improvement Mindset</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── Spanish Resume Card ── -->
+        <div id="resume-card-es" class="resume-card" style="display:none;">
+            <div class="res-header">
+                <h2 class="res-name">Darien Duanchan</h2>
+                <p class="res-contact">
+                    +1 571-866-3987
+                    <span class="res-sep">·</span>
+                    <a href="mailto:darien.duanchan@gmail.com">darien.duanchan@gmail.com</a>
+                    <span class="res-sep">·</span>
+                    <a href="https://linkedin.com/in/duanchan-d" target="_blank">linkedin.com/in/duanchan-d</a>
+                    <span class="res-sep">·</span>
+                    Reston, VA
+                </p>
+                <a href="assets/darien_duanchan_cv_español.pdf" download="Darien_Duanchan_CV_Espanol.pdf" class="res-dl-btn">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    Descargar CV
+                </a>
+            </div>
+            <div class="res-section">
+                <div class="res-sec-title">Sobre Mí</div>
+                <p class="res-body">Estudiante de Comunicaciones y TI enfocado en estrategia de TI, transformación digital y tecnologías emergentes. Con experiencia en la realización de investigaciones estructuradas, síntesis de información compleja y producción de documentación clara y lista para la toma de decisiones.</p>
+                <p class="res-body" style="margin-top:.75rem">En Iron Bow Technologies, trabajó en un entorno federal de soluciones de TI, traduciendo perspectivas interfuncionales en productos estructurados que apoyan sistemas y flujos de trabajo internos. Gran interés en aplicar tecnologías como la IA para mejorar la eficiencia, la toma de decisiones y los procesos operativos.</p>
+            </div>
+            <div class="res-section">
+                <div class="res-sec-title">Experiencia</div>
+                <div class="res-job">
+                    <div class="res-job-header">
+                        <div>
+                            <div class="res-job-title">Gerente de Operaciones (Servicios de Eventos y Alimentos)</div>
+                            <div class="res-job-org">Somwang Thai Culture Food | Reston, VA</div>
+                        </div>
+                        <div class="res-job-date">Feb. 2018 – Presente</div>
+                    </div>
+                    <ul class="res-bullets">
+                        <li>Coordinó operaciones de eventos de alto volumen (1,000–5,000 asistentes), adaptando flujos de trabajo basados en la observación en tiempo real del comportamiento de la audiencia y las limitaciones del entorno.</li>
+                        <li>Supervisó y capacitó equipos de 5 a 7 empleados, enfatizando la comunicación clara, la consistencia y la resolución rápida de problemas en entornos dinámicos orientados al público.</li>
+                        <li>Realizó seguimiento del compromiso de los clientes y los datos operativos en plataformas digitales, apoyando ajustes informados en la mensajería, el flujo de servicio y la difusión comunitaria (más de 500 seguidores).</li>
+                    </ul>
+                </div>
+                <div class="res-job">
+                    <div class="res-job-header">
+                        <div>
+                            <div class="res-job-title">Pasante de Recursos Humanos y Proyectos</div>
+                            <div class="res-job-org">Iron Bow Technologies | Herndon, VA</div>
+                        </div>
+                        <div class="res-job-date">Jun. 2025 – Ago. 2025</div>
+                    </div>
+                    <ul class="res-bullets">
+                        <li>Realizó más de 20 entrevistas estructuradas en RR.HH. y liderazgo ejecutivo para analizar sistemas organizacionales y flujos de trabajo en un entorno federal de soluciones de TI.</li>
+                        <li>Sintetizó más de 15 horas de datos cualitativos en documentación estructurada que apoya la incorporación, los procesos internos y la estandarización del conocimiento.</li>
+                        <li>Desarrolló contenido digital habilitado por IA que traduce flujos de trabajo empresariales y técnicos complejos en formatos escalables y repetibles.</li>
+                        <li>Colaboró con más de 8 partes interesadas interfuncionales para refinar los productos y alinear la documentación con los objetivos operativos.</li>
+                    </ul>
+                </div>
+                <div class="res-job">
+                    <div class="res-job-header">
+                        <div>
+                            <div class="res-job-title">Asistente de Pista de Hielo</div>
+                            <div class="res-job-org">Reston Town Center Ice Skating Pavilion | Reston, VA</div>
+                        </div>
+                        <div class="res-job-date">Temporal, 3 años · recontratado 3 temporadas consecutivas: 2020, 2021, 2022</div>
+                    </div>
+                    <ul class="res-bullets">
+                        <li>Atendió aproximadamente 600 clientes por turno, garantizando una experiencia positiva y agradable en la pista de hielo.</li>
+                        <li>Mantuvo una tasa de seguridad del 98% mediante la supervisión de los clientes, mejorando la seguridad y el disfrute del entorno de patinaje.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="res-section">
+                <div class="res-sec-title">Educación, Certificaciones y Habilidades</div>
+                <div class="res-job">
+                    <div class="res-job-header">
+                        <div>
+                            <div class="res-job-title">Licenciatura en Comunicaciones y Especialización Menor en TI</div>
+                            <div class="res-job-org">George Mason University · Fairfax, VA</div>
+                        </div>
+                        <div class="res-job-date">Jun. 2022 – Dic. 2027</div>
+                    </div>
+                </div>
+                <div class="res-skill-block">
+                    <div class="res-skill-label">Cursos Relevantes</div>
+                    <p class="res-body">Estructuras Discretas · Introducción a la Computación · Fundamentos de Arquitectura de TI · CS50 (Curso de Harvard) · CS-108</p>
+                </div>
+                <div class="res-skill-block">
+                    <div class="res-skill-label">Habilidades Técnicas</div>
+                    <div class="pills">
+                        <span class="pill">Investigación y Análisis Cualitativo</span>
+                        <span class="pill">Métodos de Investigación y Recopilación de Datos</span>
+                        <span class="pill">Síntesis de Insights y Análisis Temático</span>
+                        <span class="pill">Documentación Estructurada e Informes</span>
+                        <span class="pill">Análisis de Sistemas de TI y Flujos de Trabajo</span>
+                        <span class="pill">Investigación en Tecnologías Emergentes (IA, Transformación Digital)</span>
+                        <span class="pill">Desarrollo de Casos de Uso y Mapeo de Procesos</span>
+                        <span class="pill">Microsoft Office</span>
+                        <span class="pill">Herramientas Multimedia y de Contenido Digital</span>
+                        <span class="pill">Python (nivel básico)</span>
+                    </div>
+                </div>
+                <div class="res-skill-block">
+                    <div class="res-skill-label">Habilidades Blandas</div>
+                    <div class="pills">
+                        <span class="pill">Comunicación Escrita y Verbal</span>
+                        <span class="pill">Colaboración Interfuncional</span>
+                        <span class="pill">Gestión de Partes Interesadas</span>
+                        <span class="pill">Síntesis de Información</span>
+                        <span class="pill">Atención al Detalle</span>
+                        <span class="pill">Adaptabilidad en Entornos Dinámicos</span>
+                        <span class="pill">Coordinación de Flujos de Trabajo</span>
+                        <span class="pill">Mentalidad de Mejora de Procesos</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── Thai Resume Card ── -->
+        <div id="resume-card-th" class="resume-card" style="display:none;">
+            <div class="res-header">
+                <h2 class="res-name">ดาเรียน ดูอันชาน</h2>
+                <p class="res-contact">
+                    +1 571-866-3987
+                    <span class="res-sep">·</span>
+                    <a href="mailto:darien.duanchan@gmail.com">darien.duanchan@gmail.com</a>
+                    <span class="res-sep">·</span>
+                    <a href="https://linkedin.com/in/duanchan-d" target="_blank">linkedin.com/in/duanchan-d</a>
+                    <span class="res-sep">·</span>
+                    เรสตัน, รัฐเวอร์จิเนีย
+                </p>
+                <a href="assets/เรซูเม่_ดาเรียน_ดูอันชาน.pdf" download="Darien_Duanchan_Resume_TH.pdf" class="res-dl-btn">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    ดาวน์โหลดเรซูเม่
+                </a>
+            </div>
+            <div class="res-section">
+                <div class="res-sec-title">เกี่ยวกับฉัน</div>
+                <p class="res-body">นักศึกษาด้านการสื่อสารและเทคโนโลยีสารสนเทศ มุ่งเน้นด้านกลยุทธ์ไอที การเปลี่ยนแปลงทางดิจิทัล และเทคโนโลยีที่กำลังเกิดขึ้น มีประสบการณ์ในการทำวิจัยเชิงโครงสร้าง การสังเคราะห์ข้อมูลที่ซับซ้อน และการจัดทำเอกสารที่ชัดเจนพร้อมสำหรับการตัดสินใจ</p>
+                <p class="res-body" style="margin-top:.75rem">ที่ Iron Bow Technologies ทำงานในสภาพแวดล้อมโซลูชันไอทีของรัฐบาลกลาง แปลงข้อมูลเชิงลึกข้ามหน้าที่เป็นผลลัพธ์ที่มีโครงสร้าง สนับสนุนระบบและกระบวนการทำงานภายใน มีความสนใจอย่างแรงกล้าในการนำเทคโนโลยีเช่น AI มาใช้เพื่อเพิ่มประสิทธิภาพ การตัดสินใจ และกระบวนการดำเนินงาน</p>
+            </div>
+            <div class="res-section">
+                <div class="res-sec-title">ประสบการณ์</div>
+                <div class="res-job">
+                    <div class="res-job-header">
+                        <div>
+                            <div class="res-job-title">ผู้จัดการฝ่ายปฏิบัติการ (งานอีเวนต์และบริการอาหาร)</div>
+                            <div class="res-job-org">สมหวัง ไทย คัลเจอร์ฟู้ด | เรสตัน, รัฐเวอร์จิเนีย</div>
+                        </div>
+                        <div class="res-job-date">ก.พ. 2561 – ปัจจุบัน</div>
+                    </div>
+                    <ul class="res-bullets">
+                        <li>ประสานงานการดำเนินงานอีเวนต์ขนาดใหญ่ (ผู้เข้าร่วม 1,000–5,000 คน) ปรับขั้นตอนการทำงานตามการสังเกตพฤติกรรมผู้ชมและข้อจำกัดของสภาพแวดล้อมแบบเรียลไทม์</li>
+                        <li>ดูแลและฝึกอบรมทีมงาน 5–7 คน โดยเน้นการสื่อสารที่ชัดเจน ความสม่ำเสมอ และการแก้ปัญหาอย่างรวดเร็วในสภาพแวดล้อมที่เผชิญกับสาธารณะที่เร่งรีบ</li>
+                        <li>ติดตามการมีส่วนร่วมของลูกค้าและปัจจัยการดำเนินงานบนแพลตฟอร์มดิจิทัล สนับสนุนการปรับปรุงการสื่อสาร การบริการ และการเข้าถึงชุมชน (ผู้ติดตาม 500+ คน)</li>
+                    </ul>
+                </div>
+                <div class="res-job">
+                    <div class="res-job-header">
+                        <div>
+                            <div class="res-job-title">นักศึกษาฝึกงานด้านทรัพยากรบุคคลและโครงการ</div>
+                            <div class="res-job-org">Iron Bow Technologies | เฮิร์นดัน, รัฐเวอร์จิเนีย</div>
+                        </div>
+                        <div class="res-job-date">มิ.ย. 2568 – ส.ค. 2568</div>
+                    </div>
+                    <ul class="res-bullets">
+                        <li>ดำเนินการสัมภาษณ์เชิงโครงสร้างมากกว่า 20 ครั้ง ในด้านทรัพยากรบุคคลและผู้บริหารระดับสูง เพื่อวิเคราะห์ระบบและกระบวนการทำงานขององค์กรในสภาพแวดล้อมโซลูชันไอทีของรัฐบาลกลาง</li>
+                        <li>สังเคราะห์ข้อมูลเชิงคุณภาพกว่า 15 ชั่วโมงเป็นเอกสารที่มีโครงสร้าง สนับสนุนการปฐมนิเทศ กระบวนการภายใน และการมาตรฐานความรู้</li>
+                        <li>พัฒนาเนื้อหาดิจิทัลที่ขับเคลื่อนด้วย AI แปลงกระบวนการทางธุรกิจและเทคนิคที่ซับซ้อนเป็นรูปแบบที่ขยายได้และทำซ้ำได้</li>
+                        <li>ร่วมมือกับผู้มีส่วนได้ส่วนเสียข้ามหน้าที่มากกว่า 8 คน เพื่อปรับปรุงผลลัพธ์และจัดการเอกสารให้สอดคล้องกับเป้าหมายการดำเนินงาน</li>
+                    </ul>
+                </div>
+                <div class="res-job">
+                    <div class="res-job-header">
+                        <div>
+                            <div class="res-job-title">เจ้าหน้าที่ลานสเก็ตน้ำแข็ง</div>
+                            <div class="res-job-org">ลานสเก็ตน้ำแข็ง เรสตัน ทาวน์เซ็นเตอร์ | เรสตัน, รัฐเวอร์จิเนีย</div>
+                        </div>
+                        <div class="res-job-date">ตามฤดูกาล 3 ปี · จ้างซ้ำ 3 ฤดูกาลติดต่อกัน: 2563, 2564, 2565</div>
+                    </div>
+                    <ul class="res-bullets">
+                        <li>ให้บริการผู้ใช้บริการประมาณ 600 คนต่อกะ ดูแลให้มีประสบการณ์ที่ดีและสนุกสนานที่ลานสเก็ตน้ำแข็ง</li>
+                        <li>รักษาอัตราความปลอดภัย 98% ผ่านการดูแลผู้ใช้บริการ เพิ่มความปลอดภัยและความสนุกสนานของสภาพแวดล้อมการสเก็ต</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="res-section">
+                <div class="res-sec-title">การศึกษา ใบรับรอง และทักษะ</div>
+                <div class="res-job">
+                    <div class="res-job-header">
+                        <div>
+                            <div class="res-job-title">ปริญญาตรีสาขาการสื่อสาร และวิชาโทเทคโนโลยีสารสนเทศ</div>
+                            <div class="res-job-org">มหาวิทยาลัยจอร์จเมสัน · ฟอร์แฟกซ์, รัฐเวอร์จิเนีย</div>
+                        </div>
+                        <div class="res-job-date">มิ.ย. 2565 – ธ.ค. 2570</div>
+                    </div>
+                </div>
+                <div class="res-skill-block">
+                    <div class="res-skill-label">วิชาที่เกี่ยวข้อง</div>
+                    <p class="res-body">โครงสร้างแบบไม่ต่อเนื่อง · บทนำสู่การประมวลผล · พื้นฐานสถาปัตยกรรมไอที · CS50 (หลักสูตรฮาร์วาร์ด) · CS-108</p>
+                </div>
+                <div class="res-skill-block">
+                    <div class="res-skill-label">ทักษะด้านเทคนิค</div>
+                    <div class="pills">
+                        <span class="pill">การวิจัยและวิเคราะห์เชิงคุณภาพ</span>
+                        <span class="pill">วิธีการวิจัยและการเก็บรวบรวมข้อมูล</span>
+                        <span class="pill">การสังเคราะห์ข้อมูลเชิงลึกและการวิเคราะห์เชิงหัวข้อ</span>
+                        <span class="pill">การจัดทำเอกสารและการรายงานเชิงโครงสร้าง</span>
+                        <span class="pill">การวิเคราะห์ระบบไอทีและกระบวนการทำงาน</span>
+                        <span class="pill">การวิจัยเทคโนโลยีที่กำลังเกิดขึ้น (AI, การเปลี่ยนแปลงทางดิจิทัล)</span>
+                        <span class="pill">การพัฒนากรณีการใช้งานและการทำแผนที่กระบวนการ</span>
+                        <span class="pill">Microsoft Office</span>
+                        <span class="pill">เครื่องมือมัลติมีเดียและเนื้อหาดิจิทัล</span>
+                        <span class="pill">Python (ขั้นพื้นฐาน)</span>
+                    </div>
+                </div>
+                <div class="res-skill-block">
+                    <div class="res-skill-label">ทักษะอ่อน</div>
+                    <div class="pills">
+                        <span class="pill">การสื่อสารแบบเขียนและพูด</span>
+                        <span class="pill">การทำงานร่วมกันข้ามหน้าที่</span>
+                        <span class="pill">การมีส่วนร่วมกับผู้มีส่วนได้ส่วนเสีย</span>
+                        <span class="pill">การสังเคราะห์ข้อมูล</span>
+                        <span class="pill">ความใส่ใจในรายละเอียด</span>
+                        <span class="pill">การปรับตัวในสภาพแวดล้อมที่เร่งรีบ</span>
+                        <span class="pill">การประสานงานกระบวนการทำงาน</span>
+                        <span class="pill">แนวคิดการปรับปรุงกระบวนการ</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    </div><!-- /resume-outer -->
+
+    <div class="divider"></div>
+
+    <!-- Contact / Let's Talk -->
+    <div class="talk" id="sec-contact">
+        <h2 class="talk-title" data-i18n-html="sec_contact_title">Let's <span style="color:#C8D9E6">Talk</span></h2>
+        <p class="talk-sub" data-i18n="contact_sub">What led you here? What are you looking for? I'd love to connect over a virtual coffee chat.</p>
+
+        <div class="talk-contact-form">
+            <form onsubmit="sendContact(event)">
+                <div class="form-row">
+                    <div class="form-grp">
+                        <label for="ctname" data-i18n="form_name">Name</label>
+                        <input type="text" id="ctname" placeholder="Your name" data-i18n-ph="form_name_ph" required>
+                    </div>
+                    <div class="form-grp">
+                        <label for="ctemail" data-i18n="form_email">Email</label>
+                        <input type="email" id="ctemail" placeholder="Your email" data-i18n-ph="form_email_ph" required>
+                    </div>
+                </div>
+                <div class="form-grp">
+                    <label for="ctmsg" data-i18n="form_msg">Message</label>
+                    <textarea id="ctmsg" placeholder="Your message goes here." data-i18n-ph="form_msg_ph" required></textarea>
+                </div>
+                <button type="submit" class="send-btn" data-i18n="form_send">Send Email →</button>
+            </form>
+            <div class="email-bar" style="max-width:600px;margin:1.5rem auto 0;">
+                <span class="email-icon">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                </span>
+                <span>darien.duanchan@gmail.com</span>
+                <button class="copy-em" onclick="copyEmail2()" title="Copy email" aria-label="Copy email">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- PERSONAL PEER BTN HIDDEN
+        <br>
+        <button class="peer-btn" onclick="show('per')">Peer through my Personal Life →</button>
+        -->
+
+        <div class="footer">
+            <div class="foot-name" data-i18n="foot_name">Darien Duanchan</div>
+            <div class="social-row">
+                <a href="mailto:darien.duanchan@gmail.com" class="soc-btn" title="Email" aria-label="Email">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                </a>
+                <a href="https://linkedin.com/in/duanchan-d" class="soc-btn" target="_blank" title="LinkedIn" aria-label="LinkedIn">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+                </a>
+            </div>
+        </div>
+    </div>
+
+</div><!-- /view-pro -->
+
+
+<!-- ══════════════════════════════════════════
+     PERSONAL VIEW — TEMPORARILY HIDDEN
+     Uncomment below to restore the Personal section
+══════════════════════════════════════════ -->
+<!--PERSONAL_VIEW_START
+<div id="view-per" class="view">
+
+    <section class="personal-hero">
+        <h1 class="per-h1">
+            Hello again?<br>My name is <span class="name">Darien</span>
+        </h1>
+        <p class="per-sub">Darien is <em>Curious</em> 🌱</p>
+        <p class="per-built">Built this site with Claude Code 🤖</p>
+
+        <div class="toggle">
+            <button class="t-btn"        onclick="show('pro')">Professional</button>
+            <button class="t-btn active" onclick="show('per')">Personal</button>
+        </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <div class="wrap">
+
+        <div class="per-blurbs">
+            <div class="blurb">
+                I'm a first-gen college student who grew up in the restaurant world. I learned work ethic, people skills, and how to stay calm when things go sideways. Now I'm figuring out how to build.
+            </div>
+            <div class="blurb">
+                I spend most of my time thinking about how AI tools can help people communicate better. Part builder, part storyteller, I'm genuinely curious about what's next.
+            </div>
+        </div>
+
+        <h2 class="sec-title">Components <span class="accent">of Darien's</span> Life</h2>
+
+        <div class="comp-grid">
+            <div class="comp-card">
+                <div class="comp-img ci1">
+                    <div>
+                        <span class="comp-cat">Family</span>
+                        <span class="comp-name">Thai Culture &amp; Food</span>
+                    </div>
+                </div>
+            </div>
+            <div class="comp-card">
+                <div class="comp-img ci2">
+                    <div>
+                        <span class="comp-cat">Passion</span>
+                        <span class="comp-name">AI Tools &amp; Building</span>
+                    </div>
+                </div>
+            </div>
+            <div class="comp-card">
+                <div class="comp-img ci3">
+                    <div>
+                        <span class="comp-cat">Study</span>
+                        <span class="comp-name">Communications, GMU</span>
+                    </div>
+                </div>
+            </div>
+            <div class="comp-card">
+                <div class="comp-img ci4">
+                    <div>
+                        <span class="comp-cat">Leadership</span>
+                        <span class="comp-name">Operations &amp; Team</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="thankyou">
+        <h2 class="ty-h2">For visiting my profile<br><span class="a">Thank you.</span></h2>
+    </div>
+
+    <div class="footer">
+        <div class="foot-name">Darien Duanchan</div>
+        <div class="toggle" style="margin-top:0">
+            <button class="t-btn"        onclick="show('pro')">Professional</button>
+            <button class="t-btn active" onclick="show('per')">Personal</button>
+        </div>
+        <div class="social-row">
+            <a href="mailto:darien.duanchan@gmail.com" class="soc-btn" title="Email" aria-label="Email">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            </a>
+            <a href="https://linkedin.com/in/duanchan-d" class="soc-btn" target="_blank" title="LinkedIn" aria-label="LinkedIn">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+            </a>
+        </div>
+    </div>
+
+PERSONAL_VIEW_END-->
+
+
+<!-- ══════════════════════════════════════════
+     CONTACT VIEW
+══════════════════════════════════════════ -->
+<div id="view-con" class="view">
+
+    <div class="contact-body">
+        <h2 class="ct-h2">Get in Touch</h2>
+
+        <form onsubmit="sendEmail(event)">
+            <div class="form-row">
+                <div class="form-grp">
+                    <label for="fname">Name</label>
+                    <input type="text" id="fname" placeholder="Your secret identity">
+                </div>
+                <div class="form-grp">
+                    <label for="femail">Email Address</label>
+                    <input type="email" id="femail" placeholder="I promise I won't spam you">
+                </div>
+            </div>
+            <div class="form-grp">
+                <label for="fmsg">Content</label>
+                <textarea id="fmsg" placeholder="Your message goes here. Ask me anything 💬"></textarea>
+            </div>
+            <button type="submit" class="send-btn">Send Email →</button>
+        </form>
+
+        <div class="email-bar">
+            <span class="email-icon">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            </span>
+            <span>Email: darien.duanchan@gmail.com</span>
+            <button class="copy-em" onclick="copyEmail2()" title="Copy email" aria-label="Copy email">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- PERSONAL TOGGLES HIDDEN
+    <div class="green-strip">...</div>
+    <div>peer-btn</div>
+    -->
+
+    <div class="footer">
+        <div class="foot-name">Darien Duanchan</div>
+        <div class="social-row">
+            <a href="mailto:darien.duanchan@gmail.com" class="soc-btn" title="Email" aria-label="Email">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            </a>
+            <a href="https://linkedin.com/in/duanchan-d" class="soc-btn" target="_blank" title="LinkedIn" aria-label="LinkedIn">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+            </a>
+        </div>
+    </div>
+
+</div><!-- /view-con -->
+
+</div><!-- /page-shell -->
+
+<script>
+
+    // ── Page routing (Personal hidden — restore per:'view-per'/'nl-per' to re-enable) ──
+    const VIEWS = { pro:'view-pro', con:'view-con' };
+    const LINKS = { pro:'nl-pro', con:'nl-con' };
+
+    function show(page){
+        if(!VIEWS[page]) return;
+        Object.values(VIEWS).forEach(id => { const el = document.getElementById(id); if(el) el.classList.remove('active'); });
+        Object.values(LINKS).forEach(id => { const el = document.getElementById(id); if(el) el.classList.remove('active'); });
+        const viewEl = document.getElementById(VIEWS[page]);
+        const linkEl = document.getElementById(LINKS[page]);
+        if (viewEl) viewEl.classList.add('active');
+        if (linkEl) linkEl.classList.add('active');
+        window.scrollTo(0,0);
+        setTimeout(initReveal, 80);
+    }
+
+    // ── Menu ──
+    function openMenu() {
+        document.getElementById('menuOverlay').classList.add('open');
+        document.getElementById('menuBackdrop').classList.add('open');
+        document.body.style.overflow = 'hidden';
+    }
+    function closeMenu() {
+        document.getElementById('menuOverlay').classList.remove('open');
+        document.getElementById('menuBackdrop').classList.remove('open');
+        document.body.style.overflow = '';
+        closeLangDropdown();
+    }
+    function toggleProMenu() {
+        const wrap = document.getElementById('overlayProWrap');
+        const isOpen = wrap.classList.toggle('open');
+        wrap.querySelector('.overlay-main-link').setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    }
+    function scrollToSection(id) {
+        closeMenu();
+        setTimeout(() => {
+            const el = document.getElementById(id);
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 320);
+    }
+
+    // Close menu on ESC
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
+
+    // ── Language dropdown ──
+    function toggleLangDropdown(e) {
+        e && e.stopPropagation();
+        document.getElementById('langDdWrap').classList.toggle('open');
+    }
+    function closeLangDropdown() {
+        document.getElementById('langDdWrap').classList.remove('open');
+    }
+    document.addEventListener('click', e => {
+        const wrap = document.getElementById('langDdWrap');
+        if (wrap && !wrap.contains(e.target)) closeLangDropdown();
+    });
+
+    // ── i18n dictionary ──
+    const i18n = {
+        en: {
+            nav_cta:'Get In Touch ↗', nav_pro:'Professional', nav_contact:'Contact',
+            sub_hero:'Hero', sub_overview:'Quick Overview', sub_snapshot:'Professional Snapshot', sub_about:'About',
+            sub_work:'Recent Work', sub_journey:'Journey Report', sub_resume:'Full Resume',
+            hero_role:'IT + Communications Student', hero_greeting:"Hello I'm",
+            hero_desc:'IT strategy and digital transformation, bridging technical workflows, stakeholder communication, and systems documentation.',
+            hero_cv:'View CV',
+            sec_overview:'Quick Overview', lbl_education:'Education', lbl_internship:'Internship', lbl_focus:'Focus Area',
+            sec_snapshot_title:'Professional Snapshot', lbl_stack:'Primary stack', lbl_tools:'Tools', lbl_langs:'Languages',
+            proj1_name:'AI Learning Modules',
+            proj1_desc:'Produced 4 AI-animated learning modules for Iron Bow Technologies, transforming 100+ slides of legacy onboarding content into structured, asynchronous digital learning with Synthesia and Canva.',
+            proj1_link:'View Project ↗',
+            proj2_name:'Interview Synthesis Framework',
+            proj2_desc:'Conducted 20+ structured stakeholder interviews across HR and executive leadership, synthesizing 15+ hours of qualitative input into standardized onboarding scripts and workflow documentation.',
+            proj2_link:'View Process ↗',
+            proj3_name:'Portfolio Website',
+            proj3_desc:'Built from scratch using HTML, VS Code, and Claude Code. Created to showcase my professional work, projects, and experience while practicing website development and improving my coding skills.',
+            proj3_link:'View GitHub ↗',
+            proj4_name:'Community Outreach & Ops',
+            proj4_desc:'Led operations and community outreach at Somwang Thai Culture Food since 2018, managing team workflows, scheduling, and digital presence across platforms with 500+ followers.',
+            proj4_link:'Learn More ↗',
+            hero_name:'Darien Duanchan', overlay_name:'Darien', foot_name:'Darien Duanchan',
+            ov_edu_val:'George Mason University', ov_edu_sub:'Jun 2022 – Dec 2027 · Fairfax, VA', ov_edu_badge:'★ BA Comms + IT Minor',
+            ov_int_sub:'Jun 2025 – Aug 2025', ov_int_badge:'★ HR & Project Intern',
+            ov_foc_val:'IT Strategy & Digital Transformation', ov_foc_sub:'Workflow Analysis · Technical Communication', ov_foc_badge:'★ Strategy-Focused',
+            sec_journey_title:'My journey report',
+            journey_sub:"I've been building at the intersection of people, communication, and technology. Here's how it unfolded.",
+            res_dl:'Download PDF', res_aboutme:'About Me', res_experience:'Experience',
+            res_education:'Education, Certifications & Skills', res_certs:'Certifications',
+            res_techskills:'Technical Skills', res_softskills:'Soft Skills',
+            contact_sub:"What led you here? What are you looking for? I'd love to connect over a virtual coffee chat.",
+            form_name:'Name', form_name_ph:'Your name', form_email:'Email', form_email_ph:'Your email',
+            form_msg:'Message', form_msg_ph:'Your message goes here.', form_send:'Send Email →'
+        },
+        es: {
+            nav_cta:'Contáctame ↗', nav_pro:'Profesional', nav_contact:'Contacto',
+            sub_hero:'Inicio', sub_overview:'Resumen Rápido', sub_snapshot:'Perfil Profesional', sub_about:'Sobre Mí',
+            sub_work:'Trabajo Reciente', sub_journey:'Mi Trayectoria', sub_resume:'Currículum',
+            hero_role:'Estudiante de TI + Comunicaciones', hero_greeting:'Hola, soy',
+            hero_desc:'Estrategia de TI y transformación digital, integrando flujos de trabajo técnicos, comunicación con partes interesadas y documentación de sistemas.',
+            hero_cv:'Ver CV',
+            sec_overview:'Resumen Rápido', lbl_education:'Educación', lbl_internship:'Pasantía', lbl_focus:'Área de Enfoque',
+            sec_snapshot_title:'Perfil Profesional', lbl_stack:'Stack principal', lbl_tools:'Herramientas', lbl_langs:'Idiomas',
+            proj1_name:'Módulos de Aprendizaje con IA',
+            proj1_desc:'Produje 4 módulos de aprendizaje animados con IA para Iron Bow Technologies, transformando más de 100 diapositivas en aprendizaje digital estructurado y asíncrono con Synthesia y Canva.',
+            proj1_link:'Ver Proyecto ↗',
+            proj2_name:'Marco de Síntesis de Entrevistas',
+            proj2_desc:'Realicé más de 20 entrevistas estructuradas con RRHH y liderazgo ejecutivo, sintetizando más de 15 horas de datos cualitativos en guiones y documentación estandarizados.',
+            proj2_link:'Ver Proceso ↗',
+            proj3_name:'Sitio Web de Portafolio',
+            proj3_desc:'Construido desde cero con HTML, VS Code y Claude Code para mostrar mi trabajo profesional y proyectos, mientras practico el desarrollo web.',
+            proj3_link:'Ver GitHub ↗',
+            proj4_name:'Operaciones y Alcance Comunitario',
+            proj4_desc:'Lideré operaciones y divulgación comunitaria en Somwang Thai Culture Food desde 2018, gestionando flujos de trabajo, programación y presencia digital con 500+ seguidores.',
+            proj4_link:'Saber Más ↗',
+            hero_name:'Darien Duanchan', overlay_name:'Darien', foot_name:'Darien Duanchan',
+            ov_edu_val:'George Mason University', ov_edu_sub:'Jun 2022 – Dic 2027 · Fairfax, VA', ov_edu_badge:'★ Lic. Comunicaciones + Minor TI',
+            ov_int_sub:'Jun 2025 – Ago 2025', ov_int_badge:'★ Pasante de RR.HH. y Proyectos',
+            ov_foc_val:'Estrategia de TI y Transformación Digital', ov_foc_sub:'Análisis de Flujos · Comunicación Técnica', ov_foc_badge:'★ Orientado a la Estrategia',
+            sec_journey_title:'Mi trayectoria',
+            journey_sub:'He estado construyendo en la intersección de personas, comunicación y tecnología. Así fue como se desarrolló.',
+            res_dl:'Descargar PDF', res_aboutme:'Sobre Mí', res_experience:'Experiencia',
+            res_education:'Educación, Certificaciones y Habilidades', res_certs:'Certificaciones',
+            res_techskills:'Habilidades Técnicas', res_softskills:'Habilidades Blandas',
+            contact_sub:'¿Qué te trajo aquí? ¿Qué buscas? Me encantaría conectar en un chat virtual.',
+            form_name:'Nombre', form_name_ph:'Tu nombre', form_email:'Correo', form_email_ph:'Tu correo',
+            form_msg:'Mensaje', form_msg_ph:'Tu mensaje aquí.', form_send:'Enviar Email →'
+        },
+        th: {
+            nav_cta:'ติดต่อฉัน ↗', nav_pro:'มืออาชีพ', nav_contact:'ติดต่อ',
+            sub_hero:'หน้าแรก', sub_overview:'ภาพรวม', sub_snapshot:'โปรไฟล์มืออาชีพ', sub_about:'เกี่ยวกับฉัน',
+            sub_work:'ผลงาน', sub_journey:'เส้นทางของฉัน', sub_resume:'เรซูเม่',
+            hero_role:'นักศึกษาไอทีและการสื่อสาร', hero_greeting:'สวัสดี ฉันคือ',
+            hero_desc:'กลยุทธ์ไอทีและการเปลี่ยนแปลงดิจิทัล เชื่อมโยงกระบวนการทำงาน การสื่อสารกับผู้มีส่วนได้ส่วนเสีย และการจัดทำเอกสารระบบ',
+            hero_cv:'ดู CV',
+            sec_overview:'ภาพรวม', lbl_education:'การศึกษา', lbl_internship:'ฝึกงาน', lbl_focus:'สาขาที่สนใจ',
+            sec_snapshot_title:'โปรไฟล์มืออาชีพ', lbl_stack:'ทักษะหลัก', lbl_tools:'เครื่องมือ', lbl_langs:'ภาษา',
+            proj1_name:'โมดูลเรียนรู้ด้วย AI',
+            proj1_desc:'สร้างโมดูลเรียนรู้ 4 ชุดด้วย AI สำหรับ Iron Bow Technologies แปลงสไลด์กว่า 100 ชุดเป็นการเรียนรู้ดิจิทัลแบบอะซิงโครนัสด้วย Synthesia และ Canva',
+            proj1_link:'ดูโปรเจกต์ ↗',
+            proj2_name:'กรอบการสังเคราะห์การสัมภาษณ์',
+            proj2_desc:'ดำเนินการสัมภาษณ์เชิงโครงสร้างกว่า 20 ครั้ง สังเคราะห์ข้อมูลเชิงคุณภาพกว่า 15 ชั่วโมงเป็นสคริปต์และเอกสารการรับพนักงานมาตรฐาน',
+            proj2_link:'ดูกระบวนการ ↗',
+            proj3_name:'เว็บไซต์พอร์ตโฟลิโอ',
+            proj3_desc:'สร้างจากศูนย์ด้วย HTML, VS Code และ Claude Code เพื่อแสดงผลงานและประสบการณ์วิชาชีพ พร้อมฝึกทักษะการพัฒนาเว็บ',
+            proj3_link:'ดู GitHub ↗',
+            proj4_name:'การดำเนินงานและชุมชนสัมพันธ์',
+            proj4_desc:'นำการดำเนินงานและการเข้าถึงชุมชนที่ Somwang Thai Culture Food ตั้งแต่ปี 2018 จัดการกระบวนการทำงาน ตารางงาน และการตลาดดิจิทัลกว่า 500 ผู้ติดตาม',
+            proj4_link:'เรียนรู้เพิ่มเติม ↗',
+            hero_name:'ดาเรียน ดูอันชาน', overlay_name:'ดาเรียน', foot_name:'ดาเรียน ดูอันชาน',
+            ov_edu_val:'มหาวิทยาลัยจอร์จเมสัน', ov_edu_sub:'มิ.ย. 2565 – ธ.ค. 2570 · แฟร์แฟกซ์, รัฐเวอร์จิเนีย', ov_edu_badge:'★ ปริญญาตรีการสื่อสาร + วิชาโทไอที',
+            ov_int_sub:'มิ.ย. 2568 – ส.ค. 2568', ov_int_badge:'★ นักศึกษาฝึกงาน HR และโครงการ',
+            ov_foc_val:'กลยุทธ์ไอทีและการเปลี่ยนแปลงทางดิจิทัล', ov_foc_sub:'การวิเคราะห์กระบวนการ · การสื่อสารด้านเทคนิค', ov_foc_badge:'★ เน้นกลยุทธ์',
+            sec_journey_title:'เส้นทางของฉัน',
+            journey_sub:'ฉันได้สร้างผลงานที่จุดเชื่อมของผู้คน การสื่อสาร และเทคโนโลยี นี่คือวิธีที่มันเกิดขึ้น',
+            res_dl:'ดาวน์โหลด PDF', res_aboutme:'เกี่ยวกับฉัน', res_experience:'ประสบการณ์',
+            res_education:'การศึกษา ใบรับรอง และทักษะ', res_certs:'ใบรับรอง',
+            res_techskills:'ทักษะทางเทคนิค', res_softskills:'ทักษะอ่อน',
+            contact_sub:'คุณมาที่นี่เพราะอะไร? กำลังมองหาอะไร? ยินดีพูดคุยกันทางออนไลน์',
+            form_name:'ชื่อ', form_name_ph:'ชื่อของคุณ', form_email:'อีเมล', form_email_ph:'อีเมลของคุณ',
+            form_msg:'ข้อความ', form_msg_ph:'ข้อความของคุณ', form_send:'ส่งอีเมล →'
+        }
+    };
+
+    // HTML-based translations (for elements with inline spans/markup)
+    const i18nHtml = {
+        en: {
+            sec_work_title: 'A small selection of <span class="accent">recent work</span>',
+            sec_resume_title: 'Full <span class="accent">Resume</span>',
+            sec_contact_title: "Let's <span style=\"color:#C8D9E6\">Talk</span>",
+            jrn_2026: '<p>Currently working as an Operations Manager at Somwang Thai Culture Food while continuing my studies. Added Information Technology as a minor after gaining exposure to technical workflows during my internship.</p><ul class="tl-bul"><li>Managing team operations, scheduling, and training</li><li>Applying systems thinking to daily operations</li><li>Continuing to develop IT and communication skills</li></ul>',
+            jrn_2025: '<p>Landed my first technology-focused internship at <span class="hl">Iron Bow Technologies</span>. Built AI-driven learning systems and translated stakeholder insights into structured training content.</p><ul class="tl-bul"><li>Built 4 AI-animated learning modules using Synthesia</li><li>Conducted 20+ stakeholder interviews</li><li>Turned qualitative insights into scalable training materials</li></ul>',
+            jrn_2024: '<p>Transitioned into Communications to better align with my long-term career goals in technology, communication, and human-centered systems.</p><ul class="tl-bul"><li>Shifted academic focus toward communication and strategy</li><li>Began connecting technical learning with storytelling and content structure</li><li>Studied abroad and expanded my global perspective</li></ul>',
+            jrn_2022: '<p>Enrolled at <span class="hl">George Mason University</span>, initially pursuing Biology because of my interest in marine life and science.</p><ul class="tl-bul"><li>Built a foundation in analytical thinking and research</li><li>Explored early academic interests before refining my career direction</li></ul>',
+            jrn_2018: '<p>Started as Operations Manager at <span class="hl">Somwang Thai Culture Food</span>, taking on leadership and operational responsibilities early.</p><ul class="tl-bul"><li>Managed a team of 5 to 7 in a fast-paced environment</li><li>Led scheduling, training, and daily operations</li><li>Developed clear communication under pressure</li></ul>'
+        },
+        es: {
+            sec_work_title: 'Una selección de <span class="accent">trabajo reciente</span>',
+            sec_resume_title: 'Currículum <span class="accent">Completo</span>',
+            sec_contact_title: 'Hablemos',
+            jrn_2026: '<p>Actualmente trabajo como Gerente de Operaciones en Somwang Thai Culture Food mientras continúo mis estudios. Agregué Tecnología de la Información como minor después de obtener experiencia con flujos de trabajo técnicos durante mi pasantía.</p><ul class="tl-bul"><li>Gestiono operaciones del equipo, horarios y capacitación</li><li>Aplico pensamiento de sistemas a las operaciones diarias</li><li>Continúo desarrollando habilidades en IT y comunicación</li></ul>',
+            jrn_2025: '<p>Conseguí mi primera pasantía enfocada en tecnología en <span class="hl">Iron Bow Technologies</span>. Construí sistemas de aprendizaje impulsados por IA y traduje ideas de stakeholders en contenido de capacitación estructurado.</p><ul class="tl-bul"><li>Construí 4 módulos de aprendizaje animados con IA usando Synthesia</li><li>Realicé más de 20 entrevistas con stakeholders</li><li>Convertí ideas cualitativas en materiales de capacitación escalables</li></ul>',
+            jrn_2024: '<p>Me trasladé a Comunicaciones para alinear mejor mis metas profesionales a largo plazo en tecnología, comunicación y sistemas centrados en las personas.</p><ul class="tl-bul"><li>Cambié mi enfoque académico hacia la comunicación y la estrategia</li><li>Empecé a conectar el aprendizaje técnico con la narración y la estructura de contenido</li><li>Estudié en el extranjero y amplié mi perspectiva global</li></ul>',
+            jrn_2022: '<p>Me inscribí en <span class="hl">George Mason University</span>, inicialmente estudiando Biología por mi interés en la vida marina y la ciencia.</p><ul class="tl-bul"><li>Construí una base en pensamiento analítico e investigación</li><li>Exploré intereses académicos iniciales antes de definir mejor mi dirección profesional</li></ul>',
+            jrn_2018: '<p>Comencé como Gerente de Operaciones en <span class="hl">Somwang Thai Culture Food</span>, asumiendo responsabilidades de liderazgo y operaciones desde temprano.</p><ul class="tl-bul"><li>Gestioné un equipo de 5 a 7 personas en un ambiente de ritmo rápido</li><li>Lideré horarios, capacitación y operaciones diarias</li><li>Desarrollé comunicación clara bajo presión</li></ul>'
+        },
+        th: {
+            sec_work_title: 'ตัวอย่าง<span class="accent">ผลงาน</span>',
+            sec_resume_title: 'เรซูเม่<span class="accent">ฉบับเต็ม</span>',
+            sec_contact_title: 'มาคุยกัน',
+            jrn_2026: '<p>ปัจจุบันทำงานเป็นผู้จัดการฝ่ายปฏิบัติการที่ Somwang Thai Culture Food พร้อมกับศึกษาต่อ เพิ่มสาขาโทด้านเทคโนโลยีสารสนเทศหลังจากได้รับประสบการณ์เกี่ยวกับเวิร์กโฟลว์ทางเทคนิคระหว่างการฝึกงาน</p><ul class="tl-bul"><li>จัดการการปฏิบัติงานของทีม การจัดตารางงาน และการฝึกอบรม</li><li>นำการคิดเชิงระบบมาใช้กับการปฏิบัติงานประจำวัน</li><li>พัฒนาทักษะด้าน IT และการสื่อสารอย่างต่อเนื่อง</li></ul>',
+            jrn_2025: '<p>ได้รับโอกาสฝึกงานครั้งแรกที่เน้นด้านเทคโนโลยีที่ <span class="hl">Iron Bow Technologies</span> สร้างระบบการเรียนรู้ที่ขับเคลื่อนด้วย AI และแปลงข้อมูลเชิงลึกจากผู้มีส่วนเกี่ยวข้องให้เป็นเนื้อหาการฝึกอบรมที่มีโครงสร้าง</p><ul class="tl-bul"><li>สร้างโมดูลการเรียนรู้แบบแอนิเมชันด้วย AI จำนวน 4 โมดูลโดยใช้ Synthesia</li><li>ดำเนินการสัมภาษณ์ผู้มีส่วนเกี่ยวข้องมากกว่า 20 ครั้ง</li><li>แปลงข้อมูลเชิงคุณภาพให้เป็นสื่อการฝึกอบรมที่ขยายผลได้</li></ul>',
+            jrn_2024: '<p>เปลี่ยนเข้าสู่สาขาการสื่อสารเพื่อให้สอดคล้องกับเป้าหมายอาชีพระยะยาวในด้านเทคโนโลยี การสื่อสาร และระบบที่มีมนุษย์เป็นศูนย์กลางมากขึ้น</p><ul class="tl-bul"><li>เปลี่ยนจุดเน้นทางการศึกษาไปสู่การสื่อสารและกลยุทธ์</li><li>เริ่มเชื่อมโยงการเรียนรู้ด้านเทคนิคกับการเล่าเรื่องและโครงสร้างเนื้อหา</li><li>ศึกษาต่อต่างประเทศและขยายมุมมองระดับโลก</li></ul>',
+            jrn_2022: '<p>เข้าศึกษาที่ <span class="hl">George Mason University</span> โดยเริ่มต้นจากสาขาชีววิทยา เนื่องจากมีความสนใจในชีวิตทางทะเลและวิทยาศาสตร์</p><ul class="tl-bul"><li>สร้างพื้นฐานด้านการคิดวิเคราะห์และการวิจัย</li><li>สำรวจความสนใจทางการศึกษาในช่วงแรกก่อนจะปรับทิศทางอาชีพให้ชัดเจนขึ้น</li></ul>',
+            jrn_2018: '<p>เริ่มทำงานเป็นผู้จัดการฝ่ายปฏิบัติการที่ <span class="hl">Somwang Thai Culture Food</span> โดยรับผิดชอบด้านภาวะผู้นำและการดำเนินงานตั้งแต่ช่วงแรก</p><ul class="tl-bul"><li>จัดการทีม 5 ถึง 7 คนในสภาพแวดล้อมที่รวดเร็ว</li><li>ดูแลการจัดตารางงาน การฝึกอบรม และการปฏิบัติงานประจำวัน</li><li>พัฒนาการสื่อสารที่ชัดเจนภายใต้ความกดดัน</li></ul>'
+        }
+    };
+
+    const langLabels = { en: 'English', es: 'Español', th: 'ไทย' };
+
+
+    function applyLang(lang) {
+        // Text content
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+            const key = el.getAttribute('data-i18n');
+            if (i18n[lang] && i18n[lang][key] !== undefined) el.textContent = i18n[lang][key];
+        });
+        // HTML content
+        document.querySelectorAll('[data-i18n-html]').forEach(el => {
+            const key = el.getAttribute('data-i18n-html');
+            if (i18nHtml[lang] && i18nHtml[lang][key] !== undefined) el.innerHTML = i18nHtml[lang][key];
+        });
+        // Placeholders
+        document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+            const key = el.getAttribute('data-i18n-ph');
+            if (i18n[lang] && i18n[lang][key] !== undefined) el.setAttribute('placeholder', i18n[lang][key]);
+        });
+        // Dropdown label + active state
+        document.getElementById('langDdLabel').textContent = langLabels[lang];
+        ['en','es','th'].forEach(l => {
+            const opt = document.getElementById('ddopt-' + l);
+            if (opt) { opt.classList.toggle('active', l === lang); opt.setAttribute('aria-selected', l === lang ? 'true' : 'false'); }
+        });
+        document.documentElement.lang = lang;
+        // Resume card switching
+        ['en','es','th'].forEach(l => {
+            const card = document.getElementById('resume-card-' + l);
+            if (card) card.style.display = l === lang ? 'block' : 'none';
+        });
+    }
+
+    function setLang(lang) {
+        closeLangDropdown();
+        localStorage.setItem('portfolio-lang', lang);
+        // Fade transition on main content
+        const main = document.getElementById('view-pro');
+        main.style.transition = 'opacity 0.18s ease';
+        main.style.opacity = '0';
+        setTimeout(() => {
+            applyLang(lang);
+            main.style.opacity = '1';
+            setTimeout(() => { main.style.transition = ''; }, 200);
+        }, 180);
+    }
+
+    function initLang() {
+        const saved = localStorage.getItem('portfolio-lang') || 'en';
+        applyLang(saved);
+    }
+
+    // ── Contact form (embedded in talk section) ──
+    function sendContact(e) {
+        e.preventDefault();
+        const n = document.getElementById('ctname').value;
+        const em = document.getElementById('ctemail').value;
+        const m = document.getElementById('ctmsg').value;
+        if (n && em && m) {
+            window.location.href = 'mailto:darien.duanchan@gmail.com?subject=Message from ' + encodeURIComponent(n) + '&body=' + encodeURIComponent(m);
+        }
+    }
+
+    // ── Scroll reveal ──
+    function initReveal(){
+        // Use IntersectionObserver with generous rootMargin so off-screen elements also trigger
+        const obs = new IntersectionObserver(entries => {
+            entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('vis'); obs.unobserve(e.target); } });
+        }, { threshold: 0.01, rootMargin: '0px 0px 200px 0px' });
+
+        document.querySelectorAll('.reveal').forEach(el => {
+            el.classList.remove('vis');
+            obs.observe(el);
+        });
+
+        // Fallback: anything in the active view becomes visible after 300ms
+        setTimeout(() => {
+            const active = document.querySelector('.view.active');
+            if(active) active.querySelectorAll('.reveal:not(.vis)').forEach((el, i) => {
+                setTimeout(() => el.classList.add('vis'), i * 120);
+            });
+        }, 300);
+    }
+
+    // ── Copy email ──
+    function copyEmail(){
+        navigator.clipboard.writeText('darien.duanchan@gmail.com').then(()=>{
+            const btn = document.getElementById('copyBtn');
+            const orig = btn.innerHTML;
+            btn.innerHTML = '✓ Copied!'; btn.style.color='#C8D9E6';
+            setTimeout(()=>{ btn.innerHTML=orig; btn.style.color=''; }, 2200);
+        }).catch(()=>{ alert('darien.duanchan@gmail.com'); });
+    }
+
+    function copyEmail2(){
+        navigator.clipboard.writeText('darien.duanchan@gmail.com')
+            .then(()=>{ alert('Copied: darien.duanchan@gmail.com'); })
+            .catch(()=>{ alert('darien.duanchan@gmail.com'); });
+    }
+
+    // ── Contact form ──
+    function sendEmail(e){
+        e.preventDefault();
+        const n = document.getElementById('fname').value;
+        const em = document.getElementById('femail').value;
+        const m = document.getElementById('fmsg').value;
+        if(n&&em&&m){
+            window.location.href = `mailto:darien.duanchan@gmail.com?subject=Message from ${encodeURIComponent(n)}&body=${encodeURIComponent(m)}`;
+        }
+    }
+
+    // ── Animated Grid Pattern ──
+    (function initAnimatedGrid() {
+        const container = document.getElementById('agrid');
+        if (!container) return;
+
+        const cellW = 40, cellH = 40;
+        const numSquares = 50;
+        const maxOp = 0.22;
+        const cycleDur = 3200; // ms per in+out cycle
+
+        const uid = 'agp' + Date.now();
+
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('aria-hidden', 'true');
+        svg.innerHTML = `
+            <defs>
+                <pattern id="${uid}" width="${cellW}" height="${cellH}" patternUnits="userSpaceOnUse" x="-1" y="-1">
+                    <path d="M.5 ${cellH}V.5H${cellW}" fill="none"/>
+                </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#${uid})"/>
+            <g id="${uid}-sq"></g>
+        `;
+
+        container.appendChild(svg);
+
+        const g = svg.querySelector(`#${uid}-sq`);
+
+        function getPos() {
+            const w = container.offsetWidth  || window.innerWidth;
+            const h = (container.offsetHeight || 600) * 1.6;
+            return [
+                Math.floor(Math.random() * Math.ceil(w / cellW)),
+                Math.floor(Math.random() * Math.ceil(h / cellH))
+            ];
+        }
+
+        function cycleSquare(rect) {
+            const [cx, cy] = getPos();
+            rect.setAttribute('x', cx * cellW + 1);
+            rect.setAttribute('y', cy * cellH + 1);
+            rect.style.opacity = '0';
+
+            // tiny rAF to let the browser register position before transitioning
+            requestAnimationFrame(() => requestAnimationFrame(() => {
+                rect.style.transition = `opacity ${cycleDur * 0.45}ms ease-in-out`;
+                rect.style.opacity = maxOp;
+
+                setTimeout(() => {
+                    rect.style.transition = `opacity ${cycleDur * 0.45}ms ease-in-out`;
+                    rect.style.opacity = '0';
+                    setTimeout(() => cycleSquare(rect), cycleDur * 0.45 + Math.random() * 600);
+                }, cycleDur * 0.55 + Math.random() * 400);
+            }));
+        }
+
+        for (let i = 0; i < numSquares; i++) {
+            const r = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+            r.setAttribute('width', cellW - 1);
+            r.setAttribute('height', cellH - 1);
+            r.setAttribute('stroke-width', '0');
+            r.style.opacity = '0';
+            g.appendChild(r);
+            setTimeout(() => cycleSquare(r), i * 65 + Math.random() * 200);
+        }
+    })();
+
+    // ── Init ──
+    initReveal();
+    initLang();
+</script>
+</body>
+</html>

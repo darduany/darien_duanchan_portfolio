@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Darian — Portfolio Case Study</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0e0e0e;
+    --paper: #f5f0e8;
+    --rust: #c44b2b;
+    --steel: #3a4a5c;
+    --gold: #b8922a;
+    --mist: #e8e2d6;
+    --type-display: 'Playfair Display', Georgia, serif;
+    --type-body: 'DM Sans', sans-serif;
+    --type-mono: 'DM Mono', monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--type-body);
+    font-weight: 300;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* GRAIN OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 999;
+    opacity: 0.5;
+  }
+
+  /* HEADER */
+  header {
+    border-bottom: 2px solid var(--ink);
+    padding: 2rem 4rem;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 2rem;
+  }
+
+  .header-mark {
+    font-family: var(--type-display);
+    font-size: 1.1rem;
+    letter-spacing: 0.02em;
+  }
+
+  .header-meta {
+    font-family: var(--type-mono);
+    font-size: 0.7rem;
+    font-weight: 300;
+    color: #666;
+    text-align: right;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* HERO */
+  .hero {
+    padding: 6rem 4rem 4rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .hero-label {
+    font-family: var(--type-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--rust);
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+
+  .hero-label::after {
+    content: '';
+    display: block;
+    width: 40px;
+    height: 1px;
+    background: var(--rust);
+  }
+
+  h1 {
+    font-family: var(--type-display);
+    font-size: clamp(2.8rem, 6vw, 5.5rem);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    max-width: 900px;
+    margin-bottom: 2rem;
+  }
+
+  h1 em {
+    font-style: italic;
+    color: var(--rust);
+  }
+
+  .hero-desc {
+    font-size: 1.1rem;
+    max-width: 600px;
+    color: #444;
+    line-height: 1.8;
+    border-left: 3px solid var(--gold);
+    padding-left: 1.5rem;
+  }
+
+  /* STATS BAR */
+  .stats-bar {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 2rem 4rem;
+    display: flex;
+    gap: 4rem;
+    flex-wrap: wrap;
+  }
+
+  .stat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .stat-num {
+    font-family: var(--type-display);
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--gold);
+  }
+
+  .stat-label {
+    font-family: var(--type-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    opacity: 0.6;
+  }
+
+  /* MAIN CONTENT */
+  main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 5rem 4rem;
+  }
+
+  /* SECTION LABELS */
+  .section-tag {
+    font-family: var(--type-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--rust);
+    margin-bottom: 2.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .section-tag::before {
+    content: attr(data-num);
+    font-size: 0.65rem;
+    color: #bbb;
+  }
+
+  h2 {
+    font-family: var(--type-display);
+    font-size: clamp(1.8rem, 3vw, 2.8rem);
+    font-weight: 700;
+    line-height: 1.15;
+    margin-bottom: 2rem;
+  }
+
+  h3 {
+    font-family: var(--type-display);
+    font-size: 1.3rem;
+    font-weight: 400;
+    font-style: italic;
+    margin-bottom: 1rem;
+    color: var(--steel);
+  }
+
+  p {
+    margin-bottom: 1.2rem;
+    font-size: 1rem;
+    color: #333;
+  }
+
+  section {
+    margin-bottom: 6rem;
+    padding-bottom: 6rem;
+    border-bottom: 1px solid #ccc;
+  }
+
+  section:last-child {
+    border-bottom: none;
+  }
+
+  /* PROCESS GRID */
+  .process-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    border: 1px solid var(--ink);
+    margin-top: 3rem;
+  }
+
+  .process-col {
+    padding: 2.5rem;
+  }
+
+  .process-col:first-child {
+    border-right: 1px solid var(--ink);
+  }
+
+  .process-col-label {
+    font-family: var(--type-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    background: var(--ink);
+    color: var(--paper);
+    display: inline-block;
+    padding: 0.3rem 0.8rem;
+    margin-bottom: 1.5rem;
+  }
+
+  /* TRANSCRIPT EXCERPTS */
+  .transcript-block {
+    background: #fff;
+    border-left: 4px solid var(--steel);
+    padding: 1.5rem 1.8rem;
+    margin-bottom: 1.5rem;
+    position: relative;
+  }
+
+  .transcript-block .timestamp {
+    font-family: var(--type-mono);
+    font-size: 0.65rem;
+    color: #999;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.7rem;
+    text-transform: uppercase;
+  }
+
+  .transcript-block .speaker {
+    font-family: var(--type-mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--rust);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+
+  .transcript-block blockquote {
+    font-family: var(--type-body);
+    font-size: 0.92rem;
+    line-height: 1.7;
+    color: #222;
+    font-style: italic;
+  }
+
+  .transcript-block .insight {
+    margin-top: 1rem;
+    padding-top: 0.8rem;
+    border-top: 1px dashed #ccc;
+    font-family: var(--type-mono);
+    font-size: 0.72rem;
+    color: var(--gold);
+    letter-spacing: 0.03em;
+  }
+
+  .transcript-block .insight::before {
+    content: 'SYNTHESIS NOTE  →  ';
+    opacity: 0.5;
+  }
+
+  /* FINDINGS */
+  .finding-row {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 2rem;
+    align-items: start;
+    margin-bottom: 2.5rem;
+    padding-bottom: 2.5rem;
+    border-bottom: 1px solid var(--mist);
+  }
+
+  .finding-row:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+  }
+
+  .finding-num {
+    font-family: var(--type-display);
+    font-size: 3.5rem;
+    font-weight: 700;
+    color: var(--mist);
+    line-height: 1;
+    min-width: 3.5rem;
+    text-align: right;
+  }
+
+  .finding-content h3 {
+    font-size: 1.1rem;
+    font-style: normal;
+    font-family: var(--type-body);
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 0.5rem;
+  }
+
+  .finding-content p {
+    font-size: 0.9rem;
+    color: #555;
+    margin-bottom: 0;
+  }
+
+  .finding-tag {
+    display: inline-block;
+    font-family: var(--type-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--rust);
+    border: 1px solid var(--rust);
+    padding: 0.15rem 0.5rem;
+    margin-bottom: 0.6rem;
+  }
+
+  /* STORYBOARD */
+  .storyboard {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0;
+    margin-top: 2rem;
+  }
+
+  .story-beat {
+    display: grid;
+    grid-template-columns: 80px 1fr;
+    gap: 0;
+    position: relative;
+  }
+
+  .story-beat::before {
+    content: '';
+    position: absolute;
+    left: 40px;
+    top: 60px;
+    bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--rust), transparent);
+  }
+
+  .story-beat:last-child::before {
+    display: none;
+  }
+
+  .beat-num {
+    font-family: var(--type-display);
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--paper);
+    background: var(--rust);
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1.5rem;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 1;
+  }
+
+  .beat-content {
+    padding: 1.5rem 2rem 3rem;
+  }
+
+  .beat-title {
+    font-family: var(--type-display);
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    color: var(--ink);
+  }
+
+  .beat-subtitle {
+    font-family: var(--type-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--rust);
+    margin-bottom: 1rem;
+  }
+
+  .beat-desc {
+    font-size: 0.95rem;
+    color: #444;
+    max-width: 620px;
+    margin-bottom: 1rem;
+  }
+
+  .beat-visual-note {
+    background: var(--mist);
+    border-left: 3px solid var(--gold);
+    padding: 0.8rem 1.2rem;
+    font-family: var(--type-mono);
+    font-size: 0.72rem;
+    color: #555;
+    letter-spacing: 0.02em;
+    max-width: 500px;
+  }
+
+  .beat-visual-note::before {
+    content: 'ANIMATION DIRECTION  ';
+    font-weight: 500;
+    color: var(--gold);
+    display: block;
+    margin-bottom: 0.3rem;
+    letter-spacing: 0.08em;
+  }
+
+  /* PULL QUOTE */
+  .pull-quote {
+    background: var(--steel);
+    color: var(--paper);
+    padding: 4rem;
+    margin: 4rem 0;
+    position: relative;
+  }
+
+  .pull-quote::before {
+    content: '\201C';
+    font-family: var(--type-display);
+    font-size: 8rem;
+    line-height: 0.8;
+    color: var(--rust);
+    display: block;
+    margin-bottom: 1rem;
+    opacity: 0.6;
+  }
+
+  .pull-quote p {
+    font-family: var(--type-display);
+    font-size: 1.6rem;
+    font-style: italic;
+    line-height: 1.5;
+    color: var(--paper);
+    max-width: 700px;
+    margin-bottom: 1.5rem;
+  }
+
+  .pull-quote cite {
+    font-family: var(--type-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-style: normal;
+  }
+
+  /* SKILL CALLOUT */
+  .skill-box {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 3rem 4rem;
+    margin-top: 3rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    align-items: start;
+  }
+
+  .skill-box h3 {
+    color: var(--gold);
+    font-size: 0.8rem;
+    font-family: var(--type-mono);
+    font-style: normal;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+
+  .skill-box p {
+    color: #bbb;
+    font-size: 0.9rem;
+    margin-bottom: 0;
+  }
+
+  .skill-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+
+  .skill-list li {
+    font-family: var(--type-body);
+    font-size: 0.88rem;
+    color: #ccc;
+    padding-left: 1.2rem;
+    position: relative;
+  }
+
+  .skill-list li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--rust);
+  }
+
+  /* FOOTER */
+  footer {
+    border-top: 2px solid var(--ink);
+    padding: 2rem 4rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  footer p {
+    font-family: var(--type-mono);
+    font-size: 0.7rem;
+    color: #888;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin: 0;
+  }
+
+  /* FADE IN ANIMATION */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero, .stats-bar, main > section {
+    animation: fadeUp 0.7s ease both;
+  }
+
+  main > section:nth-child(2) { animation-delay: 0.1s; }
+  main > section:nth-child(3) { animation-delay: 0.2s; }
+  main > section:nth-child(4) { animation-delay: 0.3s; }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    header, .hero, main, .stats-bar, footer { padding-left: 1.5rem; padding-right: 1.5rem; }
+    .process-grid { grid-template-columns: 1fr; }
+    .process-col:first-child { border-right: none; border-bottom: 1px solid var(--ink); }
+    .stats-bar { gap: 2rem; }
+    .skill-box { grid-template-columns: 1fr; }
+    .pull-quote { padding: 2.5rem; }
+    .pull-quote p { font-size: 1.2rem; }
+    .story-beat { grid-template-columns: 60px 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-mark">Darian — Portfolio Work</div>
+  <div class="header-meta">
+    HR Intern, Immerse Project<br>
+    Federal Technology Company · 2025
+  </div>
+</header>
+
+<div class="hero">
+  <div class="hero-label">Case Study — Session 01</div>
+  <h1>From 90 Minutes of Audio<br>to an <em>Animation Storyline</em></h1>
+  <p class="hero-desc">
+    How I synthesized a CEO interview into a structured narrative for a visual animation on a federal technology company's founding history and culture — one of four learning modules in the Immerse project.
+  </p>
+</div>
+
+<div class="stats-bar">
+  <div class="stat">
+    <span class="stat-num">~90</span>
+    <span class="stat-label">Minute interview</span>
+  </div>
+  <div class="stat">
+    <span class="stat-num">5,000+</span>
+    <span class="stat-label">Words of transcript</span>
+  </div>
+  <div class="stat">
+    <span class="stat-num">6</span>
+    <span class="stat-label">Narrative beats distilled</span>
+  </div>
+  <div class="stat">
+    <span class="stat-num">1</span>
+    <span class="stat-label">Cohesive animation arc</span>
+  </div>
+</div>
+
+<main>
+
+  <!-- SECTION 1: CONTEXT -->
+  <section>
+    <div class="section-tag" data-num="01">Project Context</div>
+    <h2>The Assignment</h2>
+    <p>
+      Immerse is a learning and development initiative at a federal technology company, created to help employees better understand the organization's history, culture, and internal processes. My role as an HR intern was to produce four podcast-style sessions covering these topics, then synthesize the material into visual animations.
+    </p>
+    <p>
+      Session 1 covers the company's founding history and culture. Rather than building around a scripted narrator, I structured the animation directly around the CEO's own words, letting the source voice and stories carry the narrative. This document shows how I got from a raw 90-minute interview to a concrete, beat-by-beat animation storyline.
+    </p>
+
+    <div class="skill-box">
+      <div>
+        <h3>Core Skill Demonstrated</h3>
+        <p>Synthesizing large volumes of unstructured information into a clear, usable narrative. The transcript contained tangents, technical detail, and overlapping themes. The work was identifying the signal beneath the noise.</p>
+      </div>
+      <div>
+        <h3>What This Required</h3>
+        <ul class="skill-list">
+          <li>Active listening and transcript annotation</li>
+          <li>Identifying narrative arc from a non-linear conversation</li>
+          <li>Translating spoken language into visual concepts</li>
+          <li>Distilling 90 minutes to 6 animation-ready story beats</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: RAW TRANSCRIPT + SYNTHESIS -->
+  <section>
+    <div class="section-tag" data-num="02">The Raw Material</div>
+    <h2>What the Transcript Actually Contained</h2>
+    <p>
+      Below are key excerpts I pulled from the interview, each paired with the synthesis note I wrote alongside it. This is the translation layer between raw audio and usable story.
+    </p>
+
+    <div style="margin-top: 2.5rem;">
+
+      <div class="transcript-block">
+        <div class="timestamp">~4:30 into interview</div>
+        <div class="speaker">CEO</div>
+        <blockquote>"I'll focus more on the 2010 and 2011 time frame... the organization that you know today was incubated in that company... we sold the other company... we spun out in 2010."</blockquote>
+        <div class="insight">Origin point: the company was carved out of a larger one. A visual story of separation and independence — two things that animate well.</div>
+      </div>
+
+      <div class="transcript-block">
+        <div class="timestamp">~9:00 — naming the company</div>
+        <div class="speaker">CEO</div>
+        <blockquote>"We didn't like anything the consultants came up with. So we cut them loose and went to the people... we ran a contest... I liked the combination of the two words. I put them together. Our tagline for many years was: strong, flexible, and targeted."</blockquote>
+        <div class="insight">The name came from employees, and the CEO put the pieces together. A culture statement and a brand story at the same time. The contest, the words, the tagline — all of it is immediately visual.</div>
+      </div>
+
+      <div class="transcript-block">
+        <div class="timestamp">~13:30 — 54 days after launch</div>
+        <div class="speaker">CEO</div>
+        <blockquote>"Approximately 54 days after we consummated the MBO, we got this urgent communication... we are shutting down your opportunity to book new orders. That was like a gut punch... our office got real quiet for 30 days."</blockquote>
+        <div class="insight">The dramatic low point. The CEO calls it the scariest moment. The specificity of 54 days and 30 days of silence makes it concrete and animatable.</div>
+      </div>
+
+      <div class="transcript-block">
+        <div class="timestamp">~20:00 — culture foundations</div>
+        <div class="speaker">CEO</div>
+        <blockquote>"In 2013, we had a strategic planning effort... out of that came our way of operating... customer first and mutual respect for all members of our community... I open every major corporate town hall reinforcing it."</blockquote>
+        <div class="insight">Culture was forged through hardship and codified in 2013 after surviving sequestration. The timeline is the point. It wasn't written in a good year.</div>
+      </div>
+
+      <div class="transcript-block">
+        <div class="timestamp">~38:00 — on the nature of culture</div>
+        <div class="speaker">CEO</div>
+        <blockquote>"I call it the locker room. The locker room polices itself. If people are getting out of bounds, others will put them in check. That tells you everything you need to know about how the tentacles have expanded."</blockquote>
+        <div class="insight">The strongest line in the interview for illustrating culture visually. Players check each other — no coach required. You can animate that directly.</div>
+      </div>
+
+      <div class="transcript-block">
+        <div class="timestamp">~60:00 — looking forward</div>
+        <div class="speaker">CEO</div>
+        <blockquote>"When my time is long gone and it's the next generation leading the charge — you guys will talk about the great history and lineage this company and its people have built... it's time to pass the baton."</blockquote>
+        <div class="insight">A direct address to whoever is listening. The arc closes here: from founding, through hardship, to handing it forward. The baton is a literal visual you can animate.</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- SECTION 3: KEY FINDINGS -->
+  <section>
+    <div class="section-tag" data-num="03">Synthesis Findings</div>
+    <h2>What I Found in the Noise</h2>
+    <p>
+      After multiple passes through the transcript, six themes emerged with enough weight to carry a visual narrative. These are the thematic spine I extracted from the conversation.
+    </p>
+
+    <div style="margin-top: 3rem;">
+      <div class="finding-row">
+        <div class="finding-num">01</div>
+        <div class="finding-content">
+          <div class="finding-tag">Origin</div>
+          <h3>The company was born through separation</h3>
+          <p>Leadership recognized they had two distinct businesses inside one structure. They sold one, spun out the other, and built from there. The founding story is about independence and identity — a split that became a beginning.</p>
+        </div>
+      </div>
+
+      <div class="finding-row">
+        <div class="finding-num">02</div>
+        <div class="finding-content">
+          <div class="finding-tag">Identity</div>
+          <h3>The name came from the employees</h3>
+          <p>Consultants were hired to find a name. Their ideas were rejected. Leadership opened it to the full employee base, ran a contest, and built the brand from two words that came from two different people. The tagline followed: strong, flexible, targeted.</p>
+        </div>
+      </div>
+
+      <div class="finding-row">
+        <div class="finding-num">03</div>
+        <div class="finding-content">
+          <div class="finding-tag">Resilience</div>
+          <h3>Every major milestone was followed immediately by a crisis</h3>
+          <p>54 days after the management buyout, a federal agency froze their ability to book new orders. After that: sequestration cut revenue for three years. The rhythm of peak and collapse repeats, and that pattern is the emotional core of the animation.</p>
+        </div>
+      </div>
+
+      <div class="finding-row">
+        <div class="finding-num">04</div>
+        <div class="finding-content">
+          <div class="finding-tag">Culture</div>
+          <h3>The operating framework was built during a hard year</h3>
+          <p>In 2013 — mid-sequestration, with revenue shrinking and banking relationships under strain — leadership ran a multi-day planning session. The company's formal values and way of operating came out of that. Pressure produced the framework, not planning.</p>
+        </div>
+      </div>
+
+      <div class="finding-row">
+        <div class="finding-num">05</div>
+        <div class="finding-content">
+          <div class="finding-tag">Core Values</div>
+          <h3>Two values surface repeatedly: integrity and humility</h3>
+          <p>The CEO returns to both throughout the conversation, each time anchoring them to a concrete event — a contract that cost money to honor, a crisis that required accountability. The values carry weight because they have receipts.</p>
+        </div>
+      </div>
+
+      <div class="finding-row">
+        <div class="finding-num">06</div>
+        <div class="finding-content">
+          <div class="finding-tag">Legacy</div>
+          <h3>The interview closes as a direct address to the next generation</h3>
+          <p>The CEO reframes the entire conversation in the final minutes: the history exists to be handed forward, and the next generation is already being prepared to carry it. That shift gives the animation a natural emotional close.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PULL QUOTE -->
+  <div class="pull-quote">
+    <p>We felt like we were rolling around the beltway on three wheels and changing the tires. It was that chaotic, that hectic. But we were very entrepreneurial. We were very energized.</p>
+    <cite>CEO — from the interview transcript</cite>
+  </div>
+
+  <!-- SECTION 4: THE STORYLINE -->
+  <section>
+    <div class="section-tag" data-num="04">The Animation Storyline</div>
+    <h2>Session 01: The Founding Story</h2>
+    <p>
+      Six narrative beats, structured as a continuous visual sequence. Each beat is grounded in the CEO's actual words — the animation follows the source voice, not a separate script.
+    </p>
+
+    <div class="storyboard">
+
+      <div class="story-beat">
+        <div class="beat-num">1</div>
+        <div class="beat-content">
+          <div class="beat-subtitle">Origin</div>
+          <div class="beat-title">Before the Company Had a Name</div>
+          <p class="beat-desc">
+            The story starts earlier than the official founding date — inside a larger organization, where a separate business quietly grew within the structure. By 2007, leadership recognized they had two companies in one. The decision to split became the beginning.
+          </p>
+          <div class="beat-visual-note">
+            One shape slowly separating into two. A clean, geometric split. Muted colors transitioning into the company's brand palette as the division completes.
+          </div>
+        </div>
+      </div>
+
+      <div class="story-beat">
+        <div class="beat-num">2</div>
+        <div class="beat-content">
+          <div class="beat-subtitle">Identity</div>
+          <div class="beat-title">What Do We Call Ourselves?</div>
+          <p class="beat-desc">
+            A new company needs a name. Consultants were hired. Their ideas were rejected. Leadership opened it to the 150-200 employees — a contest. From the collective, two words came from two different people. The CEO put them together. The tagline followed: strong, flexible, targeted.
+          </p>
+          <div class="beat-visual-note">
+            Many hands submitting paper slips. Words floating in, most fading out. Two fragments pulling together and locking into place. Tagline appearing like iron stamping into metal.
+          </div>
+        </div>
+      </div>
+
+      <div class="story-beat">
+        <div class="beat-num">3</div>
+        <div class="beat-content">
+          <div class="beat-subtitle">First Crisis</div>
+          <div class="beat-title">54 Days In</div>
+          <p class="beat-desc">
+            Fifty-four days after the management buyout closed, an urgent message arrived during an off-site meeting. A federal agency had frozen the company's ability to book new orders. The office went quiet for 30 days. It cost hundreds of thousands in legal fees and a month of intense internal work to clear their name — which they did, the Wednesday before Thanksgiving.
+          </p>
+          <div class="beat-visual-note">
+            A rising graph, then a sudden stop. The number 54 on screen. Silence visualized as an empty office, a clock ticking. Then: the freeze lifts, motion resumes, a single light turns back on.
+          </div>
+        </div>
+      </div>
+
+      <div class="story-beat">
+        <div class="beat-num">4</div>
+        <div class="beat-content">
+          <div class="beat-subtitle">Culture</div>
+          <div class="beat-title">The Framework Built in a Hard Year</div>
+          <p class="beat-desc">
+            In 2013, mid-sequestration, with revenue declining and banking relationships under strain, the company ran a two-to-three day strategic planning session. The operating values and principles that still define the organization today came out of that room. Pressure produced the framework.
+          </p>
+          <div class="beat-visual-note">
+            A rough sketch being drawn mid-storm. Background shows a difficult economic landscape; in the foreground, principles are written out. Simple, deliberate, permanent.
+          </div>
+        </div>
+      </div>
+
+      <div class="story-beat">
+        <div class="beat-num">5</div>
+        <div class="beat-content">
+          <div class="beat-subtitle">Values in Practice</div>
+          <div class="beat-title">The Locker Room</div>
+          <p class="beat-desc">
+            The CEO's clearest description of how culture works: the locker room polices itself. Players check each other. If someone steps out of line, others step in — no authority figure required. Culture lives laterally, not vertically.
+          </p>
+          <div class="beat-visual-note">
+            A team in a huddle. One figure drifting out of formation, another reaching over to pull them back. No coach in the frame. Peer accountability shown through motion and proximity.
+          </div>
+        </div>
+      </div>
+
+      <div class="story-beat">
+        <div class="beat-num">6</div>
+        <div class="beat-content">
+          <div class="beat-subtitle">Legacy</div>
+          <div class="beat-title">Pass the Baton</div>
+          <p class="beat-desc">
+            The CEO closes by addressing the next generation of employees directly. The history was built to be handed forward. The baton is already moving. The next chapter stays unwritten until someone picks it up.
+          </p>
+          <div class="beat-visual-note">
+            A relay race. One runner passing the baton to the next. The receiving hand younger, the stride longer. The track continues out of frame. Fade to open ground.
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- PROCESS SECTION -->
+  <section>
+    <div class="section-tag" data-num="05">The Process</div>
+    <h2>How I Got There</h2>
+    <p>
+      The synthesis wasn't linear. It was a few passes through the same material, each time looking for something different.
+    </p>
+
+    <div class="process-grid">
+      <div class="process-col">
+        <div class="process-col-label">Input</div>
+        <h3>What I started with</h3>
+        <p style="font-size: 0.9rem;">A 90-minute audio interview transcribed with timestamps. The conversation was honest and detailed but non-linear — the CEO moved between time periods, interrupted himself, circled back. There was no pre-set structure.</p>
+        <p style="font-size: 0.9rem;">The challenge wasn't finding good content. There was plenty. The work was figuring out which stories were load-bearing for the narrative and which were details that enriched context without driving the arc.</p>
+      </div>
+      <div class="process-col">
+        <div class="process-col-label">Method</div>
+        <h3>What I did with it</h3>
+        <p style="font-size: 0.9rem; margin-bottom: 0.8rem;"><strong>Pass 1 — Read for story, not information.</strong> What moments made me lean forward? What lines would I tell someone else if I were recounting the interview?</p>
+        <p style="font-size: 0.9rem; margin-bottom: 0.8rem;"><strong>Pass 2 — Look for patterns.</strong> Which themes came back more than once? What did the CEO return to without being prompted?</p>
+        <p style="font-size: 0.9rem; margin-bottom: 0.8rem;"><strong>Pass 3 — Build the arc.</strong> Origin, identity, crisis, culture, values, legacy. Six beats that move in one direction.</p>
+        <p style="font-size: 0.9rem;"><strong>Pass 4 — Translate to visual.</strong> For each beat, ask: what does this look like? What can you animate that you can't say in words?</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <p>Darian — HR Intern, Immerse Project · Federal Technology Company · 2025</p>
+  <p>Session 01 of 04 · History &amp; Culture</p>
+</footer>
+
+</body>
+</html>

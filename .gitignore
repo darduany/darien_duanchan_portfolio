@@ -1,0 +1,6 @@
+node_modules/
+temp_screenshots/
+basic_assets/
+radnaa_clone/
+.DS_Store
+.env
